@@ -1,5 +1,10 @@
 using System.Windows;
 using System.Windows.Threading;
+using MacroMose.App.Core.Abstractions;
+using MacroMose.App.Core.Engine;
+using MacroMose.App.Core.Timing;
+using MacroMose.App.Infrastructure;
+using MacroMose.App.Interop;
 using MacroMose.App.Services;
 using MacroMose.App.ViewModels;
 using MacroMose.App.Views;
@@ -21,6 +26,7 @@ public partial class App : Application
             ContentRootPath = AppContext.BaseDirectory
         });
 
+        builder.Logging.AddProvider(new FileLoggerProvider());
         ConfigureServices(builder.Services);
 
         _host = builder.Build();
@@ -31,8 +37,31 @@ public partial class App : Application
 
     private static void ConfigureServices(IServiceCollection services)
     {
-        // Services
+        // Core & Timing
+        services.AddSingleton<ITimeProvider, PrecisionTimeProvider>();
+        services.AddSingleton<MacroRecorder>();
+        services.AddSingleton<MacroPlayer>();
+        services.AddSingleton(sp =>
+        {
+            var hook = sp.GetRequiredService<IMouseHook>();
+            var player = sp.GetRequiredService<MacroPlayer>();
+            var recorder = sp.GetRequiredService<MacroRecorder>();
+            return new MacroTriggerEngine(hook, player, canTrigger: () => !recorder.IsRecording);
+        });
+
+        // Win32 Interop
+        services.AddSingleton<IMouseHook, LowLevelMouseHook>();
+        services.AddSingleton<IKeyboardHook, LowLevelKeyboardHook>();
+        services.AddSingleton<IInputSimulator, SendInputSimulator>();
+        services.AddSingleton<IHotkeyManager, GlobalHotkeyManager>();
+
+        // Infrastructure
+        services.AddSingleton<IMacroRepository, JsonMacroRepository>();
+        services.AddSingleton<IAppSettingsStore, AppSettingsStore>();
+
+        // App Services
         services.AddSingleton<IAppInfoService, AppInfoService>();
+        services.AddSingleton<IDialogService, WpfDialogService>();
 
         // ViewModels
         services.AddSingleton<MainViewModel>();
@@ -41,23 +70,49 @@ public partial class App : Application
         services.AddSingleton<MainWindow>();
     }
 
-    protected override void OnStartup(StartupEventArgs e)
+    protected override async void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
         _host.Start();
 
-        _logger.LogInformation("Application started.");
+        _logger.LogInformation("MacroMose started.");
 
+        MainViewModel viewModel = _host.Services.GetRequiredService<MainViewModel>();
         MainWindow mainWindow = _host.Services.GetRequiredService<MainWindow>();
         mainWindow.Show();
+
+        try
+        {
+            await viewModel.InitializeAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Không thể khởi tạo dữ liệu ứng dụng.");
+        }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
-        _logger.LogInformation("Application exiting with code {ExitCode}.", e.ApplicationExitCode);
+        _logger.LogInformation("MacroMose exiting with code {ExitCode}.", e.ApplicationExitCode);
 
-        _host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
-        _host.Dispose();
+        try
+        {
+            _host.Services.GetService<MacroPlayer>()?.Stop();
+            _host.Services.GetService<MacroTriggerEngine>()?.Dispose();
+            _host.Services.GetService<MacroRecorder>()?.Dispose();
+            _host.Services.GetService<IHotkeyManager>()?.Dispose();
+            _host.Services.GetService<IKeyboardHook>()?.Dispose();
+            _host.Services.GetService<IMouseHook>()?.Dispose();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Lỗi trong quá trình giải phóng tài nguyên.");
+        }
+        finally
+        {
+            _host.StopAsync(TimeSpan.FromSeconds(5)).GetAwaiter().GetResult();
+            _host.Dispose();
+        }
 
         base.OnExit(e);
     }
@@ -72,6 +127,17 @@ public partial class App : Application
     private void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
         _logger.LogError(e.Exception, "Unhandled UI dispatcher exception.");
+
+        try
+        {
+            _host.Services.GetService<MacroPlayer>()?.Stop();
+            _host.Services.GetService<IKeyboardHook>()?.Stop();
+            _host.Services.GetService<IMouseHook>()?.Stop();
+        }
+        catch
+        {
+            // Ignore cleanup errors while handling crash.
+        }
 
         MessageBox.Show(
             $"Đã xảy ra lỗi không mong muốn:\n{e.Exception.Message}",

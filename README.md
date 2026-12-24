@@ -1,62 +1,61 @@
 # MacroMose
 
-Ứng dụng Windows desktop xây dựng bằng **.NET 8**, **WPF** và mô hình **MVVM** gọn nhẹ (dùng `CommunityToolkit.Mvvm` và `Microsoft.Extensions.Hosting`).
+Ứng dụng Windows desktop **Macro Chuột & Phím kiểu Logitech G HUB** xây dựng bằng **.NET 8**, **WPF** và mô hình **MVVM** gọn nhẹ (single-project).
 
-## Yêu cầu môi trường
+Khi bạn nhấn một **nút trên chuột** (ví dụ: Nút hông 4 / Back, Nút hông 5 / Forward, Nút giữa...), MacroMose sẽ tự động thực thi **chuỗi thao tác bàn phím + chuột** đã thiết lập.
 
-- Windows 10/11
-- [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (`8.0.4xx` trở lên, đã cố định trong `global.json`)
-- IDE khuyến nghị: JetBrains Rider, Visual Studio 2022 hoặc VS Code
+> **Phạm vi sử dụng:** MacroMose dùng Win32 API chuẩn (`WH_MOUSE_LL`, `WH_KEYBOARD_LL`, `SendInput`, `RegisterHotKey`) dành cho tự động hoá tác vụ văn phòng/cá nhân hợp lệ. Không khuyến khích sử dụng để gian lận trong trò chơi có cơ chế chống bot (anti-cheat).
+
+## Tính năng chính (giống Logitech G HUB)
+
+- **Gán macro vào nút chuột kích hoạt:** `Nút hông 4 (Back)`, `Nút hông 5 (Forward)`, `Nút giữa (Cuộn)`, `Chuột phải`, `Chuột trái`.
+- **3 chế độ kích hoạt:**
+  - **Chạy 1 lần (`NoRepeat`):** bấm nút là chạy hết chuỗi 1 lần.
+  - **Giữ để lặp (`RepeatWhileHolding`):** giữ nút chuột để lặp liên tục, nhả ra là dừng ngay.
+  - **Bật / Tắt (`Toggle`):** bấm lần 1 để bật lặp, bấm lại lần 2 để tắt.
+- **Tuỳ chọn chặn nút chuột gốc (`SuppressTriggerButton`):** ví dụ bấm nút hông 4 sẽ chạy macro mà trình duyệt không bị Back trang.
+- **Chuỗi hành động hỗn hợp bàn phím & chuột:**
+  - Bàn phím: `KeyDown`, `KeyUp` (hỗ trợ scan code + extended keys như Ctrl/Alt/Shift/mũi tên).
+  - Chuột: `Move`, `Wheel`, `Left`/`Right`/`Middle`/`XButton1`/`XButton2` (`Down`/`Up`). Toạ độ `(0, 0)` nghĩa là click ngay tại vị trí con trỏ hiện tại.
+- **Ghi thao tác thực tế (Chuột + Bàn phím):** tự lọc phím auto-repeat khi giữ phím, tuỳ chọn bật/tắt ghi di chuyển chuột.
+- **Chế độ Lắng nghe (`● Bật lắng nghe`):** bật/tắt toàn cục; có thể bật tự động khi mở app.
+- **An toàn chống kẹt phím/chuột:** luôn nhả toàn bộ phím và nút chuột đang giữ trong `finally` khi dừng khẩn cấp (`ESC`) hoặc có lỗi.
+- **Quản lý macro & JSON:** bật/tắt từng macro, tạo mới, đổi tên, nhân bản, xoá, tự động lưu, Import/Export JSON.
+- Lưu trữ tự động tại `%AppData%\MacroMose\` (`macros\`, `settings.json`, `logs\`).
+
+## Phím tắt mặc định
+
+- **Bật/tắt ghi thao tác:** `Ctrl + Shift + R`
+- **Chạy thử / dừng macro đang chọn:** `Ctrl + Shift + P`
+- **Dừng khẩn cấp (chỉ kích hoạt khi đang Ghi hoặc Phát):** `ESC`
 
 ## Cấu trúc thư mục
 
 ```text
 MacroMose/
-├── .editorconfig                  # Quy chuẩn code style & analyzer cho C# / XAML
-├── .gitattributes                 # Chuẩn hóa xuống dòng (CRLF/LF) & file nhị phân
-├── .gitignore                     # Bỏ qua bin/, obj/, .vs/, .idea/, secrets cục bộ...
-├── Directory.Build.props          # Cấu hình MSBuild dùng chung (Nullable, ImplicitUsings, LangVersion...)
-├── Directory.Packages.props       # Central Package Management (quản lý version NuGet tập trung)
-├── global.json                    # Cố định phiên bản .NET SDK
-├── MacroMose.sln                  # File solution gom src/, tests/ và Solution Items
-├── docs/                          # Tài liệu dự án
-├── src/
-│   └── MacroMose.App/             # Ứng dụng WPF chính
-│       ├── App.xaml(.cs)          # Khởi tạo Generic Host DI, logging và bắt lỗi toàn cục
-│       ├── AssemblyInfo.cs        # Thuộc tính ThemeInfo của WPF
-│       ├── appsettings.json       # Cấu hình ứng dụng & logging
-│       ├── Assets/                # Icons, hình ảnh, fonts
-│       ├── Converters/            # IValueConverter cho binding XAML
-│       ├── Models/                # Lớp dữ liệu / domain models
-│       ├── Resources/             # ResourceDictionaries (màu sắc, style)
-│       ├── Services/              # Interface & implementation nghiệp vụ
-│       ├── ViewModels/            # ViewModel (CommunityToolkit.Mvvm)
-│       └── Views/                 # Cửa sổ & UserControl XAML
-└── tests/
-    └── MacroMose.App.Tests/       # Unit test (xUnit)
+├── src/MacroMose.App/
+│   ├── app.manifest               # PerMonitorV2 DPI awareness
+│   ├── Core/
+│   │   ├── Abstractions/          # IMouseHook, IKeyboardHook, IInputSimulator, IHotkeyManager...
+│   │   ├── Engine/                # MacroRecorder, MacroPlayer, MacroTriggerEngine
+│   │   ├── Models/                # Macro, MacroStep, MouseTriggerButton, TriggerActivationMode...
+│   │   └── Timing/                # PrecisionTimeProvider (Stopwatch + WaitHandle + spin-wait)
+│   ├── Interop/                   # NativeMethods, LowLevelMouseHook, LowLevelKeyboardHook, SendInputSimulator, GlobalHotkeyManager
+│   ├── Infrastructure/            # JsonMacroRepository, AppSettingsStore, FileLoggerProvider
+│   ├── Converters/                # XAML value converters
+│   ├── Resources/                 # Colors.xaml, Styles.xaml
+│   ├── Services/                  # AppInfoService, WpfDialogService
+│   ├── ViewModels/                # MainViewModel, MacroItemViewModel, MacroStepViewModel
+│   └── Views/                     # MainWindow.xaml(.cs)
+└── tests/MacroMose.App.Tests/     # xUnit tests cho Recorder, Player, TriggerEngine, Repository, ViewModel
 ```
 
-## Lệnh thường dùng
+## Lệnh build, chạy, test và đóng gói
 
 ```powershell
-# Khôi phục package NuGet
 dotnet restore
-
-# Build toàn bộ solution
 dotnet build
-
-# Chạy ứng dụng
-dotnet run --project src/MacroMose.App/MacroMose.App.csproj
-
-# Chạy unit test
 dotnet test
-
-# Đóng gói bản Release (win-x64, tự chứa runtime)
-dotnet publish src/MacroMose.App/MacroMose.App.csproj -c Release -r win-x64 --self-contained true -o publish
+dotnet run --project src/MacroMose.App/MacroMose.App.csproj
+dotnet publish src/MacroMose.App/MacroMose.App.csproj -c Release -r win-x64 --self-contained true /p:PublishSingleFile=true -o publish
 ```
-
-## Ghi chú mở rộng
-
-- Thêm package NuGet mới: khai báo version tại `Directory.Packages.props`, sau đó chỉ cần `<PackageReference Include="TenPackage" />` trong file `.csproj` tương ứng.
-- Cấu hình bí mật / môi trường local: dùng `appsettings.Local.json` (đã được thêm vào `.gitignore`).
-- Khi ứng dụng lớn hơn, có thể tách `Models/` và `Services/` sang project class library `MacroMose.Core` để tái sử dụng.

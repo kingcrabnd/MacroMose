@@ -5,6 +5,7 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>MacroMose.App</RootNamespace>
     <AssemblyName>MacroMose.App</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
   <ItemGroup>

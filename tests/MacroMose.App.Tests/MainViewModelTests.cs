@@ -1,41 +1,92 @@
-using MacroMose.App.Services;
+using MacroMose.App.Core.Engine;
+using MacroMose.App.Core.Models;
 using MacroMose.App.ViewModels;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace MacroMose.App.Tests;
 
 public sealed class MainViewModelTests
 {
-    private sealed class FakeAppInfoService : IAppInfoService
+    private static MainViewModel CreateViewModel(
+        FakeMouseHook? mouseHook = null,
+        FakeKeyboardHook? keyboardHook = null,
+        RecordingInputSimulator? simulator = null,
+        InMemoryMacroRepository? repository = null,
+        FakeDialogService? dialogs = null)
     {
-        public string AppName => "MacroMose Test";
-        public string Version => "1.0.0";
+        FakeMouseHook hook = mouseHook ?? new FakeMouseHook();
+        FakeKeyboardHook kbHook = keyboardHook ?? new FakeKeyboardHook();
+        var time = new FakeTimeProvider();
+        var recorder = new MacroRecorder(hook, kbHook, time);
+        var player = new MacroPlayer(simulator ?? new RecordingInputSimulator(), time);
+        var triggerEngine = new MacroTriggerEngine(hook, player, () => !recorder.IsRecording);
+
+        return new MainViewModel(
+            recorder,
+            player,
+            triggerEngine,
+            new FakeHotkeyManager(),
+            repository ?? new InMemoryMacroRepository(),
+            new InMemorySettingsStore(),
+            dialogs ?? new FakeDialogService(),
+            new FakeAppInfoService(),
+            NullLogger<MainViewModel>.Instance,
+            dispatchToUi: action => action());
     }
 
     [Fact]
-    public void Constructor_SetsTitleAndSubtitleFromService()
+    public async Task CreateDuplicateAndDeleteMacro_UpdatesCollection()
     {
-        var viewModel = new MainViewModel(new FakeAppInfoService());
+        var repository = new InMemoryMacroRepository();
+        var dialogs = new FakeDialogService { ConfirmResult = true };
+        MainViewModel vm = CreateViewModel(repository: repository, dialogs: dialogs);
 
-        Assert.Equal("MacroMose Test", viewModel.Title);
-        Assert.Contains("1.0.0", viewModel.Subtitle);
-        Assert.Equal(0, viewModel.ClickCount);
-        Assert.False(viewModel.ResetCountCommand.CanExecute(null));
+        await vm.InitializeAsync();
+        Assert.Empty(vm.Macros);
+
+        await vm.CreateMacroCommand.ExecuteAsync(null);
+        Assert.Single(vm.Macros);
+        Assert.Equal(MouseTriggerButton.XButton1, vm.SelectedMacro!.TriggerButton);
+
+        await vm.DuplicateMacroCommand.ExecuteAsync(null);
+        Assert.Equal(2, vm.Macros.Count);
+        Assert.False(vm.SelectedMacro.IsEnabled); // Cloned macro starts disabled to avoid trigger conflict
+
+        await vm.DeleteMacroCommand.ExecuteAsync(null);
+        Assert.Single(vm.Macros);
     }
 
     [Fact]
-    public void IncrementAndResetCommands_UpdateClickCountAndCanExecute()
+    public async Task QuickAddCommands_AddKeyComboAndMouseClickAndAssignKey()
     {
-        var viewModel = new MainViewModel(new FakeAppInfoService());
+        MainViewModel vm = CreateViewModel();
+        await vm.InitializeAsync();
+        await vm.CreateMacroCommand.ExecuteAsync(null);
 
-        viewModel.IncrementCountCommand.Execute(null);
-        viewModel.IncrementCountCommand.Execute(null);
+        vm.AddKeyComboCommand.Execute(null);
+        Assert.Equal(2, vm.SelectedMacro!.Steps.Count);
+        Assert.Equal(MacroActionType.KeyDown, vm.SelectedMacro.Steps[0].ActionType);
+        Assert.Equal(MacroActionType.KeyUp, vm.SelectedMacro.Steps[1].ActionType);
 
-        Assert.Equal(2, viewModel.ClickCount);
-        Assert.True(viewModel.ResetCountCommand.CanExecute(null));
+        vm.BeginStepKeyCapture(vm.SelectedMacro.Steps[0]);
+        vm.ApplyCapturedStepKey(0x20); // Space
+        Assert.Equal(0x20, vm.SelectedMacro.Steps[0].VirtualKey);
+        Assert.Equal("Space", vm.SelectedMacro.Steps[0].KeyDisplayText);
 
-        viewModel.ResetCountCommand.Execute(null);
+        vm.AddMouseClickCommand.Execute(null);
+        Assert.Equal(4, vm.SelectedMacro.Steps.Count);
+    }
 
-        Assert.Equal(0, viewModel.ClickCount);
-        Assert.False(viewModel.ResetCountCommand.CanExecute(null));
+    [Fact]
+    public async Task ApplyCapturedHotkey_RejectsDuplicateRecordAndPlayHotkey()
+    {
+        var dialogs = new FakeDialogService();
+        MainViewModel vm = CreateViewModel(dialogs: dialogs);
+        await vm.InitializeAsync();
+
+        await vm.ApplyCapturedHotkeyAsync(HotkeySlot.Play, HotkeyGesture.DefaultRecord);
+
+        Assert.Single(dialogs.Warnings);
+        Assert.Equal(HotkeyGesture.DefaultPlay.ToDisplayString(), vm.PlayHotkeyText);
     }
 }
