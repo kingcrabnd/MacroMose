@@ -1,0 +1,21 @@
+<Project>
+  <!-- Shared MSBuild properties applied to every project in the solution -->
+  <PropertyGroup>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <!-- Assembly & product metadata -->
+  <PropertyGroup>
+    <Company>MacroMose</Company>
+    <Product>MacroMose</Product>
+    <Version>0.1.0</Version>
+    <Authors>MacroMose</Authors>
+    <Copyright>Copyright © MacroMose</Copyright>
+  </PropertyGroup>
+</Project>
