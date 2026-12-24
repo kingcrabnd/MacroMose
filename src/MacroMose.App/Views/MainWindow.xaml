@@ -420,7 +420,8 @@
                     </StackPanel>
                   </DockPanel>
 
-                  <DataGrid Grid.Row="1"
+                  <DataGrid x:Name="StepsDataGrid"
+                            Grid.Row="1"
                             ItemsSource="{Binding SelectedMacro.Steps}"
                             SelectedItem="{Binding SelectedStep}"
                             AutoGenerateColumns="False"

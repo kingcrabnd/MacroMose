@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.IO;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -15,6 +16,9 @@ public sealed class JsonMacroRepository : IMacroRepository
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() }
     };
+
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> FileLocks =
+        new(StringComparer.OrdinalIgnoreCase);
 
     private readonly string _macrosDirectory;
     private readonly ILogger<JsonMacroRepository>? _logger;
@@ -138,13 +142,46 @@ public sealed class JsonMacroRepository : IMacroRepository
 
     private static async Task WriteAtomicallyAsync(Macro macro, string targetPath, CancellationToken cancellationToken)
     {
-        string tempPath = $"{targetPath}.tmp";
-        await using (FileStream stream = File.Create(tempPath))
-        {
-            await JsonSerializer.SerializeAsync(stream, macro, JsonOptions, cancellationToken).ConfigureAwait(false);
-            await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
-        }
+        string fullPath = Path.GetFullPath(targetPath);
+        SemaphoreSlim fileLock = FileLocks.GetOrAdd(fullPath, _ => new SemaphoreSlim(1, 1));
+        await fileLock.WaitAsync(cancellationToken).ConfigureAwait(false);
 
-        File.Move(tempPath, targetPath, overwrite: true);
+        string tempPath = $"{fullPath}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            await using (FileStream stream = new(
+                tempPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                bufferSize: 4096,
+                useAsync: true))
+            {
+                await JsonSerializer.SerializeAsync(stream, macro, JsonOptions, cancellationToken).ConfigureAwait(false);
+                await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+            }
+
+            File.Move(tempPath, fullPath, overwrite: true);
+        }
+        catch
+        {
+            try
+            {
+                if (File.Exists(tempPath))
+                {
+                    File.Delete(tempPath);
+                }
+            }
+            catch
+            {
+                // Ignore temp cleanup failure.
+            }
+
+            throw;
+        }
+        finally
+        {
+            fileLock.Release();
+        }
     }
 }

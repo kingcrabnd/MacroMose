@@ -39,6 +39,9 @@ public sealed partial class MainViewModel : ObservableObject
 
     private AppSettings _settings = new();
     private bool _isInitializing;
+    private bool _suppressAutoSave;
+    private List<MacroStep>? _stepsBackupBeforeRecord;
+    private bool _createdMacroForCurrentRecord;
 
     public ObservableCollection<MacroItemViewModel> Macros { get; } = [];
 
@@ -200,6 +203,7 @@ public sealed partial class MainViewModel : ObservableObject
 
         _showUipiWarning = !PrivilegeHelper.IsRunningAsAdministrator();
         _recorder.StepCountChanged += OnRecorderStepCountChanged;
+        _recorder.StepCaptured += OnRecorderStepCaptured;
         _triggerEngine.MacroTriggered += OnMacroTriggered;
         _triggerEngine.TriggerPlaybackProgress += OnTriggerPlaybackProgress;
         _triggerEngine.TriggerPlaybackFinished += OnTriggerPlaybackFinished;
@@ -287,17 +291,54 @@ public sealed partial class MainViewModel : ObservableObject
     {
         try
         {
+            if (SelectedMacro is null)
+            {
+                var newMacro = new MacroItemViewModel(new Macro
+                {
+                    Name = $"Macro {DateTime.Now:HH-mm-ss}",
+                    TriggerButton = PickUnusedTriggerButton(),
+                    ActivationMode = TriggerActivationMode.NoRepeat,
+                    SuppressTriggerButton = true,
+                    IsEnabled = true
+                }, OnMacroBindingChanged);
+
+                Macros.Insert(0, newMacro);
+                SelectedMacro = newMacro;
+                _stepsBackupBeforeRecord = null;
+                _createdMacroForCurrentRecord = true;
+            }
+            else
+            {
+                _stepsBackupBeforeRecord = SelectedMacro.Steps.Select(s => s.ToModel()).ToList();
+                _createdMacroForCurrentRecord = false;
+                SelectedMacro.Steps.Clear();
+                SelectedStep = null;
+            }
+
             _recorder.Start(RecordKeyboard, RecordMouseMoves, Math.Max(0, MinimumMoveIntervalMs));
             ExecutionState = MacroExecutionState.Recording;
             RegisterEmergencyStopHotkey();
 
             ProgressPercent = 0;
             ProgressText = "0 bước đã ghi";
-            StatusText = $"Đang ghi phím & chuột... Bấm {RecordHotkeyText} hoặc {EmergencyStopHotkeyText} để dừng.";
+            StatusText = $"Đang ghi phím & chuột (hiển thị trực tiếp)... Bấm {RecordHotkeyText} hoặc {EmergencyStopHotkeyText} để dừng.";
             _logger.LogInformation("Recording started (keyboard={Keyboard}, moves={Moves}).", RecordKeyboard, RecordMouseMoves);
         }
         catch (Exception ex)
         {
+            if (SelectedMacro is not null && _stepsBackupBeforeRecord is not null)
+            {
+                SelectedMacro.ReplaceSteps(_stepsBackupBeforeRecord);
+            }
+            else if (_createdMacroForCurrentRecord && SelectedMacro is not null)
+            {
+                Macros.Remove(SelectedMacro);
+                SelectedMacro = Macros.FirstOrDefault();
+            }
+
+            _stepsBackupBeforeRecord = null;
+            _createdMacroForCurrentRecord = false;
+
             _logger.LogError(ex, "Không thể bắt đầu ghi macro.");
             _dialogService.ShowError("Lỗi ghi macro", $"Không thể bắt đầu ghi:\n{ex.Message}");
             StatusText = "Lỗi khi bắt đầu ghi macro.";
@@ -319,24 +360,38 @@ public sealed partial class MainViewModel : ObservableObject
 
         if (recordedSteps.Count == 0)
         {
+            if (SelectedMacro is not null && _stepsBackupBeforeRecord is not null)
+            {
+                SelectedMacro.ReplaceSteps(_stepsBackupBeforeRecord);
+            }
+            else if (_createdMacroForCurrentRecord && SelectedMacro is not null)
+            {
+                Macros.Remove(SelectedMacro);
+                SelectedMacro = Macros.FirstOrDefault();
+            }
+
+            _stepsBackupBeforeRecord = null;
+            _createdMacroForCurrentRecord = false;
             StatusText = "Đã dừng ghi (không có thao tác nào được ghi lại).";
             return;
         }
 
-        if (SelectedMacro is null)
+        _stepsBackupBeforeRecord = null;
+        _createdMacroForCurrentRecord = false;
+
+        if (SelectedMacro is not null)
         {
-            var newMacro = new MacroItemViewModel(new Macro
+            _suppressAutoSave = true;
+            try
             {
-                Name = $"Macro {DateTime.Now:HH-mm-ss}",
-                TriggerButton = MouseTriggerButton.XButton1,
-                Steps = recordedSteps
-            }, OnMacroBindingChanged);
-            Macros.Insert(0, newMacro);
-            SelectedMacro = newMacro;
-        }
-        else
-        {
-            SelectedMacro.ReplaceSteps(recordedSteps);
+                SelectedMacro.ReplaceSteps(recordedSteps);
+            }
+            finally
+            {
+                _suppressAutoSave = false;
+            }
+
+            SelectedStep = SelectedMacro.Steps.LastOrDefault();
         }
 
         SyncTriggerBindings();
@@ -826,7 +881,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     private void OnMacroBindingChanged(MacroItemViewModel item)
     {
-        if (_isInitializing)
+        if (_isInitializing || _suppressAutoSave)
         {
             return;
         }
@@ -834,7 +889,7 @@ public sealed partial class MainViewModel : ObservableObject
         SyncTriggerBindings();
         if (AutoSave)
         {
-            _ = _macroRepository.SaveAsync(item.ToModel());
+            _ = SaveMacroCoreAsync(item);
         }
     }
 
@@ -948,6 +1003,22 @@ public sealed partial class MainViewModel : ObservableObject
             {
                 ProgressText = $"{count} bước đã ghi";
             }
+        });
+    }
+
+    private void OnRecorderStepCaptured(object? sender, MacroStep step)
+    {
+        _dispatchToUi(() =>
+        {
+            if (!IsRecording || SelectedMacro is null)
+            {
+                return;
+            }
+
+            var stepVm = new MacroStepViewModel(step, SelectedMacro.Steps.Count + 1);
+            SelectedMacro.Steps.Add(stepVm);
+            SelectedStep = stepVm;
+            ProgressText = $"{SelectedMacro.Steps.Count} bước đã ghi";
         });
     }
 

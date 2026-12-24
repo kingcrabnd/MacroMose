@@ -89,4 +89,42 @@ public sealed class MainViewModelTests
         Assert.Single(dialogs.Warnings);
         Assert.Equal(HotkeyGesture.DefaultPlay.ToDisplayString(), vm.PlayHotkeyText);
     }
+
+    [Fact]
+    public async Task Recording_StreamsCapturedStepsLiveBeforeStop()
+    {
+        var mouseHook = new FakeMouseHook();
+        var keyboardHook = new FakeKeyboardHook();
+        MainViewModel vm = CreateViewModel(mouseHook: mouseHook, keyboardHook: keyboardHook);
+        await vm.InitializeAsync();
+
+        vm.StartRecordCommand.Execute(null);
+        Assert.True(vm.IsRecording);
+        Assert.NotNull(vm.SelectedMacro);
+
+        var twoStepsAppeared = new TaskCompletionSource();
+        vm.SelectedMacro!.Steps.CollectionChanged += (_, _) =>
+        {
+            if (vm.SelectedMacro.Steps.Count >= 2)
+            {
+                twoStepsAppeared.TrySetResult();
+            }
+        };
+
+        keyboardHook.EmitKey(MacroActionType.KeyDown, 0x41, timestampMs: 100);
+        mouseHook.Emit(MacroActionType.LeftDown, 300, 400, timestampMs: 150);
+
+        await twoStepsAppeared.Task.WaitAsync(TimeSpan.FromSeconds(2));
+
+        Assert.Equal(2, vm.SelectedMacro.Steps.Count);
+        Assert.Equal(MacroActionType.KeyDown, vm.SelectedMacro.Steps[0].ActionType);
+        Assert.Equal(0x41, vm.SelectedMacro.Steps[0].VirtualKey);
+        Assert.Equal(MacroActionType.LeftDown, vm.SelectedMacro.Steps[1].ActionType);
+        Assert.Equal(300, vm.SelectedMacro.Steps[1].X);
+        Assert.Equal(400, vm.SelectedMacro.Steps[1].Y);
+
+        await vm.StopRecordCommand.ExecuteAsync(null);
+        Assert.False(vm.IsRecording);
+        Assert.Equal(2, vm.SelectedMacro.Steps.Count);
+    }
 }

@@ -49,6 +49,12 @@ public sealed class MacroRecorder : IDisposable
 
     public event EventHandler<int>? StepCountChanged;
 
+    /// <summary>
+    /// Raised on the background consumer thread immediately after each step is processed.
+    /// Never raised from inside the Win32 hook callback.
+    /// </summary>
+    public event EventHandler<MacroStep>? StepCaptured;
+
     public void Start(
         bool recordKeyboard = true,
         bool recordMouseMoves = false,
@@ -234,7 +240,7 @@ public sealed class MacroRecorder : IDisposable
 
             lastRecordedTimestamp = ev.TimestampTicks;
 
-            steps.Add(new MacroStep
+            var step = new MacroStep
             {
                 ActionType = ev.ActionType,
                 X = ev.X,
@@ -242,10 +248,14 @@ public sealed class MacroRecorder : IDisposable
                 WheelDelta = ev.WheelDelta,
                 VirtualKey = ev.VirtualKey,
                 DelayBeforeMs = delayMs
-            });
+            };
+
+            steps.Add(step);
 
             int count = steps.Count;
             _recordedStepCount = count;
+
+            StepCaptured?.Invoke(this, step.Clone());
 
             if (ev.ActionType != MacroActionType.Move || count % 5 == 0)
             {

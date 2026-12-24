@@ -14,6 +14,18 @@ public partial class MainWindow : Window
         InitializeComponent();
         _viewModel = viewModel;
         DataContext = viewModel;
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
+        Closed += (_, _) => _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(MainViewModel.SelectedStep) &&
+            _viewModel.IsRecording &&
+            _viewModel.SelectedStep is { } latestStep)
+        {
+            StepsDataGrid.ScrollIntoView(latestStep);
+        }
     }
 
     private void ChangeRecordHotkey_Click(object sender, RoutedEventArgs e) =>

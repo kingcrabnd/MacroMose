@@ -59,6 +59,32 @@ public sealed class JsonMacroRepositoryTests : IDisposable
         Assert.Empty(await repository.LoadAllAsync());
     }
 
+    [Fact]
+    public async Task SaveAsync_ConcurrentWritesToSameMacro_SucceedsWithoutTempFileCollision()
+    {
+        var repository = new JsonMacroRepository(_tempDirectory);
+        Guid macroId = Guid.NewGuid();
+
+        Task[] saves = Enumerable.Range(1, 10)
+            .Select(i => repository.SaveAsync(new Macro
+            {
+                Id = macroId,
+                Name = $"Concurrent {i}",
+                Steps =
+                [
+                    new MacroStep { ActionType = MacroActionType.KeyDown, VirtualKey = 0x41, DelayBeforeMs = i }
+                ]
+            }))
+            .ToArray();
+
+        await Task.WhenAll(saves);
+
+        IReadOnlyList<Macro> loaded = await repository.LoadAllAsync();
+        Assert.Single(loaded);
+        Assert.Equal(macroId, loaded[0].Id);
+        Assert.Empty(Directory.EnumerateFiles(_tempDirectory, "*.tmp"));
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_tempDirectory))

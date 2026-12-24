@@ -16,6 +16,8 @@ public sealed class AppSettingsStore : IAppSettingsStore
         Converters = { new JsonStringEnumConverter() }
     };
 
+    private readonly SemaphoreSlim _writeLock = new(1, 1);
+
     private readonly string _settingsFilePath;
     private readonly ILogger<AppSettingsStore>? _logger;
 
@@ -58,19 +60,50 @@ public sealed class AppSettingsStore : IAppSettingsStore
     {
         ArgumentNullException.ThrowIfNull(settings);
 
-        string? directory = Path.GetDirectoryName(_settingsFilePath);
+        string fullPath = Path.GetFullPath(_settingsFilePath);
+        string? directory = Path.GetDirectoryName(fullPath);
         if (!string.IsNullOrEmpty(directory))
         {
             Directory.CreateDirectory(directory);
         }
 
-        string tempPath = $"{_settingsFilePath}.tmp";
-        await using (FileStream stream = File.Create(tempPath))
+        await _writeLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        string tempPath = $"{fullPath}.{Guid.NewGuid():N}.tmp";
+        try
         {
-            await JsonSerializer.SerializeAsync(stream, settings, JsonOptions, cancellationToken).ConfigureAwait(false);
-            await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
-        }
+            await using (FileStream stream = new(
+                tempPath,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                bufferSize: 4096,
+                useAsync: true))
+            {
+                await JsonSerializer.SerializeAsync(stream, settings, JsonOptions, cancellationToken).ConfigureAwait(false);
+                await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
+            }
 
-        File.Move(tempPath, _settingsFilePath, overwrite: true);
+            File.Move(tempPath, fullPath, overwrite: true);
+        }
+        catch
+        {
+            try
+            {
+                if (File.Exists(tempPath))
+                {
+                    File.Delete(tempPath);
+                }
+            }
+            catch
+            {
+                // Ignore temp cleanup failure.
+            }
+
+            throw;
+        }
+        finally
+        {
+            _writeLock.Release();
+        }
     }
 }
