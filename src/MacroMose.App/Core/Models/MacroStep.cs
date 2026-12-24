@@ -24,8 +24,6 @@ public sealed class MacroStep
 
     public bool IsKeyboardAction => ActionType is MacroActionType.KeyDown or MacroActionType.KeyUp;
 
-    public bool IsMouseMoveOrWheel => ActionType is MacroActionType.Move or MacroActionType.Wheel;
-
     public MacroStep Clone() => new()
     {
         ActionType = ActionType,

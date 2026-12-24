@@ -6,7 +6,6 @@ using CommunityToolkit.Mvvm.Input;
 using MacroMose.App.Core.Abstractions;
 using MacroMose.App.Core.Engine;
 using MacroMose.App.Core.Models;
-using MacroMose.App.Infrastructure;
 using MacroMose.App.Interop;
 using MacroMose.App.Services;
 using Microsoft.Extensions.Logging;
@@ -56,8 +55,6 @@ public sealed partial class MainViewModel : ObservableObject
     public string AppTitle => _appInfoService.AppName;
 
     public string VersionText => $"v{_appInfoService.Version}";
-
-    public string DataFolderPath => AppPaths.DataRoot;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
@@ -158,7 +155,7 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsBusy => !IsIdle;
 
-    public string ListeningButtonText => IsListening ? "■ Tắt lắng nghe" : "● Bật lắng nghe";
+    public string ListeningButtonText => IsListening ? "■ Tắt chương trình" : "● Bật chương trình";
 
     public string StateBadgeText => ExecutionState switch
     {
@@ -202,7 +199,6 @@ public sealed partial class MainViewModel : ObservableObject
         _dispatchToUi = dispatchToUi ?? DefaultDispatch;
 
         _showUipiWarning = !PrivilegeHelper.IsRunningAsAdministrator();
-        _recorder.StepCountChanged += OnRecorderStepCountChanged;
         _recorder.StepCaptured += OnRecorderStepCaptured;
         _triggerEngine.MacroTriggered += OnMacroTriggered;
         _triggerEngine.TriggerPlaybackProgress += OnTriggerPlaybackProgress;
@@ -993,17 +989,6 @@ public sealed partial class MainViewModel : ObservableObject
         {
             _ = PlayAsync();
         }
-    }
-
-    private void OnRecorderStepCountChanged(object? sender, int count)
-    {
-        _dispatchToUi(() =>
-        {
-            if (IsRecording)
-            {
-                ProgressText = $"{count} bước đã ghi";
-            }
-        });
     }
 
     private void OnRecorderStepCaptured(object? sender, MacroStep step)

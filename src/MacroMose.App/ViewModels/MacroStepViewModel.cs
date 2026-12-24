@@ -11,24 +11,19 @@ public sealed partial class MacroStepViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsKeyboardAction))]
     [NotifyPropertyChangedFor(nameof(KeyDisplayText))]
-    [NotifyPropertyChangedFor(nameof(DetailText))]
     private MacroActionType _actionType;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DetailText))]
     private int _x;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DetailText))]
     private int _y;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DetailText))]
     private int _wheelDelta;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(KeyDisplayText))]
-    [NotifyPropertyChangedFor(nameof(DetailText))]
     private int _virtualKey;
 
     [ObservableProperty]
@@ -37,15 +32,6 @@ public sealed partial class MacroStepViewModel : ObservableObject
     public bool IsKeyboardAction => ActionType is MacroActionType.KeyDown or MacroActionType.KeyUp;
 
     public string KeyDisplayText => IsKeyboardAction ? MacroDisplayHelper.FormatVirtualKey(VirtualKey) : "-";
-
-    public string DetailText => ActionType switch
-    {
-        MacroActionType.KeyDown or MacroActionType.KeyUp => MacroDisplayHelper.FormatVirtualKey(VirtualKey),
-        MacroActionType.Wheel => $"Delta {WheelDelta}",
-        MacroActionType.Move => $"({X}, {Y})",
-        _ when X == 0 && Y == 0 => "Tại vị trí chuột",
-        _ => $"({X}, {Y})"
-    };
 
     public MacroStepViewModel(MacroStep step, int index)
     {

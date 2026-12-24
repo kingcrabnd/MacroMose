@@ -148,10 +148,6 @@ internal sealed class FakeDialogService : IDialogService
 
     public List<string> Warnings { get; } = [];
 
-    public void ShowInfo(string title, string message)
-    {
-    }
-
     public void ShowWarning(string title, string message) => Warnings.Add(message);
 
     public void ShowError(string title, string message) => Errors.Add(message);

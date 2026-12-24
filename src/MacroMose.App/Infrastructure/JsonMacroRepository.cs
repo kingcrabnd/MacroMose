@@ -1,7 +1,4 @@
-using System.Collections.Concurrent;
 using System.IO;
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using MacroMose.App.Core.Abstractions;
 using MacroMose.App.Core.Models;
 using Microsoft.Extensions.Logging;
@@ -10,16 +7,6 @@ namespace MacroMose.App.Infrastructure;
 
 public sealed class JsonMacroRepository : IMacroRepository
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        WriteIndented = true,
-        Converters = { new JsonStringEnumConverter() }
-    };
-
-    private static readonly ConcurrentDictionary<string, SemaphoreSlim> FileLocks =
-        new(StringComparer.OrdinalIgnoreCase);
-
     private readonly string _macrosDirectory;
     private readonly ILogger<JsonMacroRepository>? _logger;
 
@@ -50,10 +37,7 @@ public sealed class JsonMacroRepository : IMacroRepository
 
             try
             {
-                await using FileStream stream = File.OpenRead(file);
-                Macro? macro = await JsonSerializer.DeserializeAsync<Macro>(stream, JsonOptions, cancellationToken)
-                    .ConfigureAwait(false);
-
+                Macro? macro = await AtomicJsonFile.ReadAsync<Macro>(file, cancellationToken).ConfigureAwait(false);
                 if (macro is not null)
                 {
                     if (macro.Id == Guid.Empty)
@@ -77,15 +61,12 @@ public sealed class JsonMacroRepository : IMacroRepository
             .ToList();
     }
 
-    public async Task SaveAsync(Macro macro, CancellationToken cancellationToken = default)
+    public Task SaveAsync(Macro macro, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(macro);
 
-        Directory.CreateDirectory(_macrosDirectory);
         macro.UpdatedAt = DateTimeOffset.UtcNow;
-
-        string targetPath = GetMacroFilePath(macro.Id);
-        await WriteAtomicallyAsync(macro, targetPath, cancellationToken).ConfigureAwait(false);
+        return AtomicJsonFile.WriteAsync(GetMacroFilePath(macro.Id), macro, cancellationToken);
     }
 
     public Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)
@@ -101,27 +82,19 @@ public sealed class JsonMacroRepository : IMacroRepository
         return Task.CompletedTask;
     }
 
-    public async Task ExportAsync(Macro macro, string filePath, CancellationToken cancellationToken = default)
+    public Task ExportAsync(Macro macro, string filePath, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(macro);
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
-        string? directory = Path.GetDirectoryName(filePath);
-        if (!string.IsNullOrEmpty(directory))
-        {
-            Directory.CreateDirectory(directory);
-        }
-
-        await WriteAtomicallyAsync(macro, filePath, cancellationToken).ConfigureAwait(false);
+        return AtomicJsonFile.WriteAsync(filePath, macro, cancellationToken);
     }
 
     public async Task<Macro> ImportAsync(string filePath, CancellationToken cancellationToken = default)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
 
-        await using FileStream stream = File.OpenRead(filePath);
-        Macro macro = await JsonSerializer.DeserializeAsync<Macro>(stream, JsonOptions, cancellationToken)
-            .ConfigureAwait(false)
+        Macro macro = await AtomicJsonFile.ReadAsync<Macro>(filePath, cancellationToken).ConfigureAwait(false)
             ?? throw new InvalidDataException("File JSON không chứa dữ liệu macro hợp lệ.");
 
         macro.Steps ??= [];
@@ -139,49 +112,4 @@ public sealed class JsonMacroRepository : IMacroRepository
     }
 
     private string GetMacroFilePath(Guid id) => Path.Combine(_macrosDirectory, $"{id:N}.json");
-
-    private static async Task WriteAtomicallyAsync(Macro macro, string targetPath, CancellationToken cancellationToken)
-    {
-        string fullPath = Path.GetFullPath(targetPath);
-        SemaphoreSlim fileLock = FileLocks.GetOrAdd(fullPath, _ => new SemaphoreSlim(1, 1));
-        await fileLock.WaitAsync(cancellationToken).ConfigureAwait(false);
-
-        string tempPath = $"{fullPath}.{Guid.NewGuid():N}.tmp";
-        try
-        {
-            await using (FileStream stream = new(
-                tempPath,
-                FileMode.CreateNew,
-                FileAccess.Write,
-                FileShare.None,
-                bufferSize: 4096,
-                useAsync: true))
-            {
-                await JsonSerializer.SerializeAsync(stream, macro, JsonOptions, cancellationToken).ConfigureAwait(false);
-                await stream.FlushAsync(cancellationToken).ConfigureAwait(false);
-            }
-
-            File.Move(tempPath, fullPath, overwrite: true);
-        }
-        catch
-        {
-            try
-            {
-                if (File.Exists(tempPath))
-                {
-                    File.Delete(tempPath);
-                }
-            }
-            catch
-            {
-                // Ignore temp cleanup failure.
-            }
-
-            throw;
-        }
-        finally
-        {
-            fileLock.Release();
-        }
-    }
 }

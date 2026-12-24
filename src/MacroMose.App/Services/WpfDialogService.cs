@@ -5,9 +5,6 @@ namespace MacroMose.App.Services;
 
 public sealed class WpfDialogService : IDialogService
 {
-    public void ShowInfo(string title, string message) =>
-        MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
-
     public void ShowWarning(string title, string message) =>
         MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
 

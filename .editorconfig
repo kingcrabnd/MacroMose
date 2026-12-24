@@ -86,3 +86,14 @@ dotnet_naming_style.underscore_camel_case.capitalization = camel_case
 # Markdown
 [*.md]
 trim_trailing_whitespace = false
+
+# C# analyzer tuning for a single-language WPF desktop app
+[*.cs]
+# Rarely-invoked UI/lifecycle logs do not benefit from LoggerMessage boilerplate
+dotnet_diagnostic.CA1848.severity = none
+# VB.NET reserved keyword conflicts (e.g. Start/Stop) are irrelevant for a C#-only app
+dotnet_diagnostic.CA1716.severity = none
+
+# Allow standard xUnit Method_Scenario_Expected naming with underscores
+[tests/**/*.cs]
+dotnet_diagnostic.CA1707.severity = none

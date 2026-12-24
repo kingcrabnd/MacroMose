@@ -4,6 +4,7 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vm="clr-namespace:MacroMose.App.ViewModels"
+        xmlns:infra="clr-namespace:MacroMose.App.Infrastructure"
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="{Binding AppTitle, StringFormat={}{0} — Macro Chuột &amp; Phím}"
@@ -605,7 +606,7 @@
                              FontWeight="Bold"
                              Foreground="{StaticResource TextPrimaryBrush}"
                              Margin="0,0,0,8" />
-                  <TextBlock Text="{Binding DataFolderPath, StringFormat='Thư mục dữ liệu (macros, settings, logs): {0}'}"
+                  <TextBlock Text="{Binding Source={x:Static infra:AppPaths.DataRoot}, StringFormat='Thư mục dữ liệu (macros, settings, logs): {0}'}"
                              FontSize="12"
                              Foreground="{StaticResource TextSecondaryBrush}"
                              TextWrapping="Wrap"

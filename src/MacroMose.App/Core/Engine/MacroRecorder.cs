@@ -17,7 +17,6 @@ public sealed class MacroRecorder : IDisposable
 
     private Channel<RawInputEvent>? _channel;
     private Task<List<MacroStep>>? _consumerTask;
-    private volatile int _recordedStepCount;
     private bool _isRecording;
     private bool _hookStartedByRecorder;
     private bool _recordKeyboardActive;
@@ -45,10 +44,6 @@ public sealed class MacroRecorder : IDisposable
         }
     }
 
-    public int RecordedStepCount => _recordedStepCount;
-
-    public event EventHandler<int>? StepCountChanged;
-
     /// <summary>
     /// Raised on the background consumer thread immediately after each step is processed.
     /// Never raised from inside the Win32 hook callback.
@@ -70,7 +65,6 @@ public sealed class MacroRecorder : IDisposable
             }
 
             int safeMinMoveInterval = Math.Max(0, minimumMoveIntervalMs);
-            _recordedStepCount = 0;
 
             var channel = Channel.CreateUnbounded<RawInputEvent>(new UnboundedChannelOptions
             {
@@ -251,16 +245,7 @@ public sealed class MacroRecorder : IDisposable
             };
 
             steps.Add(step);
-
-            int count = steps.Count;
-            _recordedStepCount = count;
-
             StepCaptured?.Invoke(this, step.Clone());
-
-            if (ev.ActionType != MacroActionType.Move || count % 5 == 0)
-            {
-                StepCountChanged?.Invoke(this, count);
-            }
         }
 
         return steps;
