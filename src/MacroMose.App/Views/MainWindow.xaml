@@ -42,89 +42,34 @@
                      FontWeight="Bold"
                      Foreground="{StaticResource TextPrimaryBrush}"
                      VerticalAlignment="Center" />
-
-          <Border Margin="12,0,0,0"
-                  Padding="10,3"
-                  CornerRadius="12"
-                  VerticalAlignment="Center">
-            <Border.Style>
-              <Style TargetType="Border">
-                <Setter Property="Background" Value="#E2E8F0" />
-                <Style.Triggers>
-                  <DataTrigger Binding="{Binding IsListening}" Value="True">
-                    <Setter Property="Background" Value="#DBEAFE" />
-                  </DataTrigger>
-                  <DataTrigger Binding="{Binding IsRecording}" Value="True">
-                    <Setter Property="Background" Value="#FEE2E2" />
-                  </DataTrigger>
-                  <DataTrigger Binding="{Binding IsPlaying}" Value="True">
-                    <Setter Property="Background" Value="#DCFCE7" />
-                  </DataTrigger>
-                </Style.Triggers>
-              </Style>
-            </Border.Style>
-            <TextBlock Text="{Binding StateBadgeText}"
-                       FontSize="11"
-                       FontWeight="Bold">
-              <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                  <Setter Property="Foreground" Value="#334155" />
-                  <Style.Triggers>
-                    <DataTrigger Binding="{Binding IsListening}" Value="True">
-                      <Setter Property="Foreground" Value="#1D4ED8" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding IsRecording}" Value="True">
-                      <Setter Property="Foreground" Value="#B91C1C" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding IsPlaying}" Value="True">
-                      <Setter Property="Foreground" Value="#15803D" />
-                    </DataTrigger>
-                  </Style.Triggers>
-                </Style>
-              </TextBlock.Style>
-            </TextBlock>
-          </Border>
+          <TextBlock Text="Macro Chuột &amp; Phím"
+                     FontSize="12"
+                     Foreground="{StaticResource TextMutedBrush}"
+                     VerticalAlignment="Center"
+                     Margin="10,2,0,0" />
         </StackPanel>
 
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-          <!-- Main G HUB-style Listen toggle -->
-          <Button Content="{Binding ListeningButtonText}"
-                  Command="{Binding ToggleListeningCommand}"
-                  Margin="0,0,8,0">
+          <!-- Unified status & program toggle button -->
+          <Button Content="{Binding MainStatusButtonText}"
+                  Command="{Binding PrimaryStatusActionCommand}"
+                  Padding="16,8">
             <Button.Style>
               <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding IsListening}" Value="True">
                     <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
                   </DataTrigger>
+                  <DataTrigger Binding="{Binding IsRecording}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                  </DataTrigger>
                 </Style.Triggers>
               </Style>
             </Button.Style>
           </Button>
-
-          <!-- Record keyboard + mouse -->
-          <Button Content="{Binding RecordHotkeyText, StringFormat=● Ghi ({0})}"
-                  Command="{Binding StartRecordCommand}"
-                  Style="{StaticResource DangerButtonStyle}"
-                  Visibility="{Binding IsRecording, Converter={StaticResource InverseBoolToVisibilityConverter}}"
-                  Margin="0,0,8,0" />
-
-          <Button Content="■ Dừng ghi"
-                  Command="{Binding StopRecordCommand}"
-                  Style="{StaticResource DangerButtonStyle}"
-                  Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibilityConverter}}"
-                  Margin="0,0,8,0" />
-
-          <!-- Manual Test Run -->
-          <Button Content="{Binding PlayHotkeyText, StringFormat=▶ Chạy thử ({0})}"
-                  Command="{Binding PlayCommand}"
-                  Style="{StaticResource SecondaryButtonStyle}"
-                  Visibility="{Binding IsPlaying, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
-
-          <Button Content="{Binding EmergencyStopHotkeyText, StringFormat=■ Dừng ({0})}"
-                  Command="{Binding StopPlayCommand}"
-                  Style="{StaticResource DangerButtonStyle}"
-                  Visibility="{Binding IsPlaying, Converter={StaticResource BoolToVisibilityConverter}}" />
         </StackPanel>
       </Grid>
     </Border>
@@ -294,12 +239,17 @@
                            FontWeight="Bold"
                            Foreground="{StaticResource TextPrimaryBrush}"
                            HorizontalAlignment="Center" />
-                <TextBlock Text="Bấm '+ Mới' ở danh sách bên trái để tạo macro, gán vào nút chuột (ví dụ Nút hông 4), sau đó thêm hoặc ghi chuỗi phím + chuột rồi bấm '● Bật lắng nghe'."
+                <TextBlock Text="Bấm '+ Mới' ở danh sách bên trái để tạo macro, gán vào nút chuột (ví dụ Nút hông 4), rồi bấm 'Ghi thao tác' hoặc thêm bước thủ công. Khi xong, bấm 'Bật chương trình' ở góc trên."
                            FontSize="13"
                            Foreground="{StaticResource TextSecondaryBrush}"
                            TextWrapping="Wrap"
                            TextAlignment="Center"
-                           Margin="0,8,0,0" />
+                           Margin="0,8,0,14" />
+                <Button Content="● Ghi thao tác mới"
+                        Command="{Binding StartRecordCommand}"
+                        Style="{StaticResource DangerButtonStyle}"
+                        Visibility="{Binding IsRecording, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                        HorizontalAlignment="Center" />
               </StackPanel>
             </Border>
 
@@ -426,10 +376,11 @@
                 <Grid>
                   <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                   </Grid.RowDefinitions>
 
-                  <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                  <DockPanel Grid.Row="0" Margin="0,0,0,8">
                     <TextBlock Text="{Binding SelectedMacro.Steps.Count, StringFormat='Chuỗi phím &amp; chuột ({0} bước)'}"
                                FontSize="14"
                                FontWeight="Bold"
@@ -437,17 +388,51 @@
                                VerticalAlignment="Center" />
 
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" HorizontalAlignment="Right">
-                      <Button Content="+ Phím" Command="{Binding AddKeyComboCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả phím" />
-                      <Button Content="+ Click chuột" Command="{Binding AddMouseClickCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả chuột trái" />
-                      <Button Content="+ Bước đơn" Command="{Binding AddStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
-                      <Button Content="Xoá" Command="{Binding DeleteStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
-                      <Button Content="▲" Command="{Binding MoveStepUpCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0" ToolTip="Di chuyển lên" />
-                      <Button Content="▼" Command="{Binding MoveStepDownCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Di chuyển xuống" />
-                      <Button Content="Xoá hết" Command="{Binding ClearStepsCommand}" Style="{StaticResource CompactButtonStyle}" />
+                      <Button Content="● Ghi thao tác"
+                              Command="{Binding StartRecordCommand}"
+                              Style="{StaticResource DangerButtonStyle}"
+                              Padding="11,5"
+                              FontSize="12"
+                              ToolTip="{Binding RecordHotkeyText, StringFormat='Phím tắt: {0}'}"
+                              Visibility="{Binding IsRecording, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                              Margin="0,0,6,0" />
+
+                      <Button Content="■ Dừng ghi"
+                              Command="{Binding StopRecordCommand}"
+                              Style="{StaticResource DangerButtonStyle}"
+                              Padding="11,5"
+                              FontSize="12"
+                              ToolTip="{Binding RecordHotkeyText, StringFormat='Phím tắt: {0}'}"
+                              Visibility="{Binding IsRecording, Converter={StaticResource BoolToVisibilityConverter}}"
+                              Margin="0,0,6,0" />
+
+                      <Button Content="▶ Chạy thử"
+                              Command="{Binding PlayCommand}"
+                              Style="{StaticResource CompactButtonStyle}"
+                              ToolTip="{Binding PlayHotkeyText, StringFormat='Phím tắt: {0}'}"
+                              Visibility="{Binding IsPlaying, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+
+                      <Button Content="■ Dừng chạy"
+                              Command="{Binding StopPlayCommand}"
+                              Style="{StaticResource DangerButtonStyle}"
+                              Padding="11,5"
+                              FontSize="12"
+                              ToolTip="{Binding EmergencyStopHotkeyText, StringFormat='Dừng khẩn cấp: {0}'}"
+                              Visibility="{Binding IsPlaying, Converter={StaticResource BoolToVisibilityConverter}}" />
                     </StackPanel>
                   </DockPanel>
 
-                  <Border Grid.Row="1"
+                  <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
+                    <Button Content="+ Phím" Command="{Binding AddKeyComboCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả phím" />
+                    <Button Content="+ Click chuột" Command="{Binding AddMouseClickCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả chuột trái" />
+                    <Button Content="+ Bước đơn" Command="{Binding AddStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
+                    <Button Content="Xoá" Command="{Binding DeleteStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
+                    <Button Content="▲" Command="{Binding MoveStepUpCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0" ToolTip="Di chuyển lên" />
+                    <Button Content="▼" Command="{Binding MoveStepDownCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Di chuyển xuống" />
+                    <Button Content="Xoá hết" Command="{Binding ClearStepsCommand}" Style="{StaticResource CompactButtonStyle}" />
+                  </StackPanel>
+
+                  <Border Grid.Row="2"
                           BorderBrush="{StaticResource BorderSubtleBrush}"
                           BorderThickness="1"
                           CornerRadius="10"
@@ -541,11 +526,11 @@
 
                   <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="220" />
+                      <ColumnDefinition Width="230" />
                       <ColumnDefinition Width="180" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Bắt đầu / Dừng ghi:" VerticalAlignment="Center" FontSize="13" />
+                    <TextBlock Grid.Column="0" Text="Ghi thao tác (Bắt đầu / Dừng ghi):" VerticalAlignment="Center" FontSize="13" />
                     <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource SurfaceAltBrush}">
                       <TextBlock Text="{Binding RecordHotkeyText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
                     </Border>
@@ -554,11 +539,11 @@
 
                   <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="220" />
+                      <ColumnDefinition Width="230" />
                       <ColumnDefinition Width="180" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Chạy thử / Dừng:" VerticalAlignment="Center" FontSize="13" />
+                    <TextBlock Grid.Column="0" Text="Chạy thử macro (Bắt đầu / Dừng):" VerticalAlignment="Center" FontSize="13" />
                     <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource SurfaceAltBrush}">
                       <TextBlock Text="{Binding PlayHotkeyText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
                     </Border>
@@ -567,11 +552,11 @@
 
                   <Grid>
                     <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="220" />
+                      <ColumnDefinition Width="230" />
                       <ColumnDefinition Width="180" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Text="Dừng khẩn cấp (khi đang chạy):" VerticalAlignment="Center" FontSize="13" />
+                    <TextBlock Grid.Column="0" Text="Dừng khẩn cấp (khi đang ghi/chạy):" VerticalAlignment="Center" FontSize="13" />
                     <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource SurfaceAltBrush}">
                       <TextBlock Text="{Binding EmergencyStopHotkeyText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
                     </Border>

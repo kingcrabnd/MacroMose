@@ -79,12 +79,11 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsRecording))]
     [NotifyPropertyChangedFor(nameof(IsPlaying))]
     [NotifyPropertyChangedFor(nameof(IsBusy))]
-    [NotifyPropertyChangedFor(nameof(StateBadgeText))]
+    [NotifyPropertyChangedFor(nameof(MainStatusButtonText))]
     [NotifyCanExecuteChangedFor(nameof(StartRecordCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopRecordCommand))]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopPlayCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ToggleListeningCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(DuplicateMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteMacroCommand))]
@@ -101,8 +100,7 @@ public sealed partial class MainViewModel : ObservableObject
     private MacroExecutionState _executionState = MacroExecutionState.Idle;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(StateBadgeText))]
-    [NotifyPropertyChangedFor(nameof(ListeningButtonText))]
+    [NotifyPropertyChangedFor(nameof(MainStatusButtonText))]
     private bool _isListening;
 
     [ObservableProperty]
@@ -155,14 +153,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     public bool IsBusy => !IsIdle;
 
-    public string ListeningButtonText => IsListening ? "■ Tắt chương trình" : "● Bật chương trình";
-
-    public string StateBadgeText => ExecutionState switch
+    public string MainStatusButtonText => ExecutionState switch
     {
-        MacroExecutionState.Recording => "ĐANG GHI",
-        MacroExecutionState.Playing => "ĐANG PHÁT",
-        _ when IsListening => "ĐANG LẮNG NGHE",
-        _ => "TẠM DỪNG"
+        MacroExecutionState.Recording => "● Đang ghi thao tác — Dừng ghi",
+        MacroExecutionState.Playing => "▶ Đang chạy macro — Dừng chạy",
+        _ when IsListening => "● Đang hoạt động — Tắt chương trình",
+        _ => "○ Tạm dừng — Bật chương trình"
     };
 
     public MainViewModel(
@@ -226,11 +222,11 @@ public sealed partial class MainViewModel : ObservableObject
             if (Macros.Count > 0)
             {
                 SelectedMacro = Macros[0];
-                StatusText = $"Đã tải {Macros.Count} macro. Bấm \"● Bật lắng nghe\" để kích hoạt nút chuột.";
+                StatusText = $"Đã tải {Macros.Count} macro. Bấm \"Bật chương trình\" để kích hoạt nút chuột.";
             }
             else
             {
-                StatusText = "Chưa có macro nào. Bấm \"+ Mới\" hoặc \"● Ghi\" để tạo macro đầu tiên.";
+                StatusText = "Chưa có macro nào. Bấm \"+ Mới\" hoặc \"Ghi thao tác\" để tạo macro đầu tiên.";
             }
 
             if (StartListeningOnLaunch)
@@ -244,9 +240,21 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    [RelayCommand(CanExecute = nameof(IsIdle))]
-    private void ToggleListening()
+    [RelayCommand]
+    private async Task PrimaryStatusActionAsync()
     {
+        if (IsRecording)
+        {
+            await StopRecordAsync();
+            return;
+        }
+
+        if (IsPlaying)
+        {
+            StopPlay();
+            return;
+        }
+
         if (IsListening)
         {
             StopListening();

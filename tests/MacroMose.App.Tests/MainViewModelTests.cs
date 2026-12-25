@@ -127,4 +127,22 @@ public sealed class MainViewModelTests
         Assert.False(vm.IsRecording);
         Assert.Equal(2, vm.SelectedMacro.Steps.Count);
     }
+
+    [Fact]
+    public async Task PrimaryStatusAction_TogglesListeningAndReflectsStateInButtonText()
+    {
+        MainViewModel vm = CreateViewModel();
+        await vm.InitializeAsync();
+
+        Assert.False(vm.IsListening);
+        Assert.Contains("Tạm dừng", vm.MainStatusButtonText);
+
+        await vm.PrimaryStatusActionCommand.ExecuteAsync(null);
+        Assert.True(vm.IsListening);
+        Assert.Contains("Đang hoạt động", vm.MainStatusButtonText);
+
+        await vm.PrimaryStatusActionCommand.ExecuteAsync(null);
+        Assert.False(vm.IsListening);
+        Assert.Contains("Tạm dừng", vm.MainStatusButtonText);
+    }
 }
