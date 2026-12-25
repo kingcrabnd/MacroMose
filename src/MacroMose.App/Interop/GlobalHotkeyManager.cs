@@ -61,16 +61,6 @@ public sealed class GlobalHotkeyManager : IHotkeyManager
         }
     }
 
-    public void UnregisterAll()
-    {
-        foreach (int id in _callbacks.Keys.ToList())
-        {
-            NativeMethods.UnregisterHotKey(_hwndSource.Handle, id);
-        }
-
-        _callbacks.Clear();
-    }
-
     public void Dispose()
     {
         if (_disposed)
@@ -78,7 +68,12 @@ public sealed class GlobalHotkeyManager : IHotkeyManager
             return;
         }
 
-        UnregisterAll();
+        foreach (int id in _callbacks.Keys.ToList())
+        {
+            NativeMethods.UnregisterHotKey(_hwndSource.Handle, id);
+        }
+
+        _callbacks.Clear();
         _hwndSource.RemoveHook(WndProc);
         _hwndSource.Dispose();
         _disposed = true;

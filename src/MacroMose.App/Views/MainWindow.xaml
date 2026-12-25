@@ -61,14 +61,10 @@
           <!-- Identical-size & unified-style Crosshair Toggle -->
           <Button Content="{Binding Crosshair.ToggleButtonText}"
                   Command="{Binding Crosshair.ToggleEnabledCommand}"
-                  Width="162"
-                  Height="34"
-                  Padding="12,0"
                   Margin="0,0,8,0"
                   ToolTip="Bật / Tắt lớp phủ tâm ngắm trên màn hình">
             <Button.Style>
-              <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                <Setter Property="FontWeight" Value="SemiBold" />
+              <Style TargetType="Button" BasedOn="{StaticResource HeaderToggleButtonStyle}">
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding Crosshair.IsEnabled}" Value="True">
                     <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
@@ -91,13 +87,9 @@
           <!-- Identical-size & unified-style Macro Toggle -->
           <Button Content="{Binding MainStatusButtonText}"
                   Command="{Binding PrimaryStatusActionCommand}"
-                  Width="162"
-                  Height="34"
-                  Padding="12,0"
                   ToolTip="Bật / Tắt lắng nghe macro nút chuột (bấm để dừng khi đang ghi/chạy)">
             <Button.Style>
-              <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
-                <Setter Property="FontWeight" Value="SemiBold" />
+              <Style TargetType="Button" BasedOn="{StaticResource HeaderToggleButtonStyle}">
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding IsListening}" Value="True">
                     <Setter Property="Background" Value="{StaticResource SuccessBrush}" />

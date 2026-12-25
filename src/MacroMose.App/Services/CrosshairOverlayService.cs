@@ -16,7 +16,7 @@ public sealed class CrosshairOverlayService : ICrosshairOverlayService
 
         if (!settings.IsEnabled)
         {
-            Hide();
+            HideOverlay();
             return;
         }
 
@@ -29,7 +29,7 @@ public sealed class CrosshairOverlayService : ICrosshairOverlayService
         }
     }
 
-    public void Hide()
+    private void HideOverlay()
     {
         if (_overlay is { IsVisible: true })
         {

@@ -12,8 +12,6 @@ public sealed partial class MouseButtonSlotViewModel : ObservableObject
 
     public string Title { get; }
 
-    public string Hint { get; }
-
     [ObservableProperty]
     private string _assignedMacroName = "Chưa gán macro";
 
@@ -26,11 +24,10 @@ public sealed partial class MouseButtonSlotViewModel : ObservableObject
     [ObservableProperty]
     private bool _isActive;
 
-    public MouseButtonSlotViewModel(MouseTriggerButton button, string title, string hint)
+    public MouseButtonSlotViewModel(MouseTriggerButton button, string title)
     {
         Button = button;
         Title = title;
-        Hint = hint;
     }
 
     public void UpdateFromMacro(MacroItemViewModel? macro)
