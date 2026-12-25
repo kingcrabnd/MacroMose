@@ -210,8 +210,6 @@ public sealed class MacroTriggerEngine : IDisposable
 
     private void StartMacroPlayback(Macro macro, int repeatCountOverride)
     {
-        MacroTriggered?.Invoke(this, macro);
-
         var progress = new Progress<PlaybackProgress>(p => TriggerPlaybackProgress?.Invoke(this, p));
         Task playTask;
         try
@@ -223,6 +221,23 @@ public sealed class MacroTriggerEngine : IDisposable
             TriggerPlaybackFinished?.Invoke(this, macro);
             return;
         }
+
+        // Re-check hold state after PlayAsync sets _activeCts so ultra-fast tap releases never leak an infinite loop.
+        if (macro.ActivationMode == TriggerActivationMode.RepeatWhileHolding)
+        {
+            bool stillHeld;
+            lock (_holdLock)
+            {
+                stillHeld = _heldButtons.Contains(macro.TriggerButton);
+            }
+
+            if (!stillHeld && _player.ActiveMacroId == macro.Id)
+            {
+                _player.Stop();
+            }
+        }
+
+        MacroTriggered?.Invoke(this, macro);
 
         _ = playTask.ContinueWith(
             _ => TriggerPlaybackFinished?.Invoke(this, macro),

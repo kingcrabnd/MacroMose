@@ -190,54 +190,80 @@
                     Margin="4,0,0,0" />
           </UniformGrid>
 
-          <ListBox Grid.Row="2"
-                   ItemsSource="{Binding Macros}"
-                   SelectedItem="{Binding SelectedMacro}"
-                   BorderBrush="{StaticResource BorderBrush}"
-                   BorderThickness="1"
-                   Background="Transparent"
-                   ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-            <ListBox.ItemContainerStyle>
-              <Style TargetType="ListBoxItem">
-                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
-                <Setter Property="Padding" Value="8,7" />
-                <Setter Property="Margin" Value="2" />
-                <Setter Property="BorderThickness" Value="0" />
-                <Style.Triggers>
-                  <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="{StaticResource SelectedBgBrush}" />
-                  </Trigger>
-                </Style.Triggers>
-              </Style>
-            </ListBox.ItemContainerStyle>
-            <ListBox.ItemTemplate>
-              <DataTemplate>
-                <DockPanel>
-                  <CheckBox DockPanel.Dock="Left"
-                            IsChecked="{Binding IsEnabled, UpdateSourceTrigger=PropertyChanged}"
-                            VerticalAlignment="Center"
-                            Margin="0,0,8,0"
-                            ToolTip="Bật/tắt kích hoạt bằng nút chuột" />
-                  <StackPanel>
-                    <TextBlock Text="{Binding Name}"
-                               FontSize="13"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource TextPrimaryBrush}"
-                               TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{Binding TriggerBadgeText}"
-                               FontSize="11"
-                               FontWeight="SemiBold"
-                               Foreground="{StaticResource PrimaryBrush}"
-                               Margin="0,2,0,0" />
-                    <TextBlock Text="{Binding SummaryText}"
-                               FontSize="11"
-                               Foreground="{StaticResource TextMutedBrush}"
-                               Margin="0,1,0,0" />
-                  </StackPanel>
-                </DockPanel>
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
+          <Border Grid.Row="2"
+                  Background="{StaticResource SurfaceAltBrush}"
+                  BorderBrush="{StaticResource BorderSubtleBrush}"
+                  BorderThickness="1"
+                  CornerRadius="10"
+                  Padding="4">
+            <ListBox ItemsSource="{Binding Macros}"
+                     SelectedItem="{Binding SelectedMacro}"
+                     BorderThickness="0"
+                     Background="Transparent"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem">
+                  <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                  <Setter Property="Margin" Value="0,0,0,3" />
+                  <Setter Property="Cursor" Value="Hand" />
+                  <Setter Property="Template">
+                    <Setter.Value>
+                      <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="ItemBorder"
+                                Background="Transparent"
+                                BorderBrush="Transparent"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="10,8">
+                          <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                          <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                              <Condition Property="IsMouseOver" Value="True" />
+                              <Condition Property="IsSelected" Value="False" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="ItemBorder" Property="Background" Value="{StaticResource HoverBgBrush}" />
+                          </MultiTrigger>
+                          <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="ItemBorder" Property="Background" Value="{StaticResource SelectedBgBrush}" />
+                            <Setter TargetName="ItemBorder" Property="BorderBrush" Value="#BFDBFE" />
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Setter.Value>
+                  </Setter>
+                </Style>
+              </ListBox.ItemContainerStyle>
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <DockPanel>
+                    <CheckBox DockPanel.Dock="Left"
+                              IsChecked="{Binding IsEnabled, UpdateSourceTrigger=PropertyChanged}"
+                              VerticalAlignment="Center"
+                              Margin="0,0,10,0"
+                              ToolTip="Bật/tắt kích hoạt bằng nút chuột" />
+                    <StackPanel>
+                      <TextBlock Text="{Binding Name}"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextPrimaryBrush}"
+                                 TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding TriggerBadgeText}"
+                                 FontSize="11"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource PrimaryBrush}"
+                                 Margin="0,2,0,0" />
+                      <TextBlock Text="{Binding SummaryText}"
+                                 FontSize="11"
+                                 Foreground="{StaticResource TextMutedBrush}"
+                                 Margin="0,1,0,0" />
+                    </StackPanel>
+                  </DockPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </Border>
 
           <UniformGrid Grid.Row="3" Columns="2" Margin="0,10,0,0">
             <Button Content="Nhập JSON"
@@ -257,7 +283,7 @@
                   Background="Transparent"
                   BorderThickness="0">
         <!-- Tab 1: Trigger Binding & Action Sequence -->
-        <TabItem Header="  Thiết lập &amp; Chuỗi thao tác  " FontSize="13">
+        <TabItem Header="Thiết lập &amp; Chuỗi thao tác">
           <Grid Margin="0,10,0,0">
             <!-- Empty state -->
             <Border Style="{StaticResource CardBorderStyle}"
@@ -421,23 +447,28 @@
                     </StackPanel>
                   </DockPanel>
 
-                  <DataGrid x:Name="StepsDataGrid"
-                            Grid.Row="1"
-                            ItemsSource="{Binding SelectedMacro.Steps}"
-                            SelectedItem="{Binding SelectedStep}"
-                            AutoGenerateColumns="False"
-                            CanUserAddRows="False"
-                            CanUserDeleteRows="False"
-                            IsReadOnly="{Binding IsBusy}"
-                            SelectionMode="Single"
-                            GridLinesVisibility="Horizontal"
-                            HorizontalGridLinesBrush="{StaticResource BorderBrush}"
-                            BorderBrush="{StaticResource BorderBrush}"
-                            BorderThickness="1"
-                            RowHeight="32"
-                            HeadersVisibility="Column"
-                            AlternatingRowBackground="#F8FAFC"
-                            Background="White">
+                  <Border Grid.Row="1"
+                          BorderBrush="{StaticResource BorderSubtleBrush}"
+                          BorderThickness="1"
+                          CornerRadius="10"
+                          Background="White"
+                          Padding="4"
+                          SnapsToDevicePixels="True">
+                    <DataGrid x:Name="StepsDataGrid"
+                              ItemsSource="{Binding SelectedMacro.Steps}"
+                              SelectedItem="{Binding SelectedStep}"
+                              AutoGenerateColumns="False"
+                              CanUserAddRows="False"
+                              CanUserDeleteRows="False"
+                              IsReadOnly="{Binding IsBusy}"
+                              SelectionMode="Single"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="{StaticResource BorderSubtleBrush}"
+                              BorderThickness="0"
+                              RowHeight="34"
+                              HeadersVisibility="Column"
+                              AlternatingRowBackground="{StaticResource SurfaceAltBrush}"
+                              Background="Transparent">
                     <DataGrid.Columns>
                       <DataGridTextColumn Header="#" Binding="{Binding Index}" Width="44" IsReadOnly="True" />
 
@@ -489,6 +520,7 @@
                       <DataGridTextColumn Header="Chờ trước (ms)" Binding="{Binding DelayBeforeMs, UpdateSourceTrigger=LostFocus}" Width="*" />
                     </DataGrid.Columns>
                   </DataGrid>
+                  </Border>
                 </Grid>
               </Border>
             </Grid>
@@ -496,7 +528,7 @@
         </TabItem>
 
         <!-- Tab 2: Hotkeys & Settings -->
-        <TabItem Header="  Cài đặt &amp; Phím tắt  " FontSize="13">
+        <TabItem Header="Cài đặt &amp; Phím tắt">
           <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
             <StackPanel>
               <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
@@ -514,7 +546,7 @@
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Bắt đầu / Dừng ghi:" VerticalAlignment="Center" FontSize="13" />
-                    <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource BackgroundBrush}">
+                    <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource SurfaceAltBrush}">
                       <TextBlock Text="{Binding RecordHotkeyText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
                     </Border>
                     <Button Grid.Column="2" Content="Đổi phím..." Click="ChangeRecordHotkey_Click" Style="{StaticResource CompactButtonStyle}" />
@@ -527,7 +559,7 @@
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Chạy thử / Dừng:" VerticalAlignment="Center" FontSize="13" />
-                    <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource BackgroundBrush}">
+                    <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource SurfaceAltBrush}">
                       <TextBlock Text="{Binding PlayHotkeyText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
                     </Border>
                     <Button Grid.Column="2" Content="Đổi phím..." Click="ChangePlayHotkey_Click" Style="{StaticResource CompactButtonStyle}" />
@@ -540,7 +572,7 @@
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Dừng khẩn cấp (khi đang chạy):" VerticalAlignment="Center" FontSize="13" />
-                    <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="6" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource BackgroundBrush}">
+                    <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource SurfaceAltBrush}">
                       <TextBlock Text="{Binding EmergencyStopHotkeyText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
                     </Border>
                     <Button Grid.Column="2" Content="Đổi phím..." Click="ChangeEmergencyStopHotkey_Click" Style="{StaticResource CompactButtonStyle}" />

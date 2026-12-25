@@ -13,9 +13,12 @@
 
   <!-- Neutral surface palette -->
   <Color x:Key="SurfaceColor">#FFFFFF</Color>
+  <Color x:Key="SurfaceAltColor">#F8FAFC</Color>
   <Color x:Key="BackgroundColor">#F1F5F9</Color>
   <Color x:Key="SidebarColor">#FFFFFF</Color>
-  <Color x:Key="BorderColor">#E2E8F0</Color>
+  <Color x:Key="BorderColor">#CBD5E1</Color>
+  <Color x:Key="BorderSubtleColor">#E2E8F0</Color>
+  <Color x:Key="HoverBgColor">#F1F5F9</Color>
   <Color x:Key="SelectedBgColor">#EFF6FF</Color>
   <Color x:Key="TextPrimaryColor">#0F172A</Color>
   <Color x:Key="TextSecondaryColor">#475569</Color>
@@ -32,9 +35,12 @@
   <SolidColorBrush x:Key="WarningTextBrush" Color="{StaticResource WarningTextColor}" />
 
   <SolidColorBrush x:Key="SurfaceBrush" Color="{StaticResource SurfaceColor}" />
+  <SolidColorBrush x:Key="SurfaceAltBrush" Color="{StaticResource SurfaceAltColor}" />
   <SolidColorBrush x:Key="BackgroundBrush" Color="{StaticResource BackgroundColor}" />
   <SolidColorBrush x:Key="SidebarBrush" Color="{StaticResource SidebarColor}" />
   <SolidColorBrush x:Key="BorderBrush" Color="{StaticResource BorderColor}" />
+  <SolidColorBrush x:Key="BorderSubtleBrush" Color="{StaticResource BorderSubtleColor}" />
+  <SolidColorBrush x:Key="HoverBgBrush" Color="{StaticResource HoverBgColor}" />
   <SolidColorBrush x:Key="SelectedBgBrush" Color="{StaticResource SelectedBgColor}" />
   <SolidColorBrush x:Key="TextPrimaryBrush" Color="{StaticResource TextPrimaryColor}" />
   <SolidColorBrush x:Key="TextSecondaryBrush" Color="{StaticResource TextSecondaryColor}" />
