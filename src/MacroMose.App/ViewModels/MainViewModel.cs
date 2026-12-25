@@ -794,11 +794,6 @@ public sealed partial class MainViewModel : ObservableObject
             return;
         }
 
-        if (!_dialogService.Confirm("Xoá tất cả bước", $"Xoá toàn bộ {SelectedMacro.Steps.Count} bước trong \"{SelectedMacro.Name}\"?"))
-        {
-            return;
-        }
-
         SelectedMacro.Steps.Clear();
         SelectedMacro.ReindexSteps();
         SelectedStep = null;
