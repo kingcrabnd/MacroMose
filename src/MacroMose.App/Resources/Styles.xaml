@@ -513,6 +513,99 @@
     </Style.Triggers>
   </Style>
 
+  <!-- Interactive Mouse Callout Card Button -->
+  <Style x:Key="MouseCalloutButtonStyle" TargetType="Button">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{StaticResource BorderSubtleBrush}" />
+    <Setter Property="BorderThickness" Value="1.2" />
+    <Setter Property="Padding" Value="13,10" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Card"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="12"
+                  Padding="{TemplateBinding Padding}"
+                  SnapsToDevicePixels="True">
+            <Border.Effect>
+              <DropShadowEffect BlurRadius="10" ShadowDepth="2" Opacity="0.06" Color="#0F172A" />
+            </Border.Effect>
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Card" Property="Background" Value="{StaticResource SelectedBgBrush}" />
+              <Setter TargetName="Card" Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+            </Trigger>
+            <Trigger Property="IsPressed" Value="True">
+              <Setter TargetName="Card" Property="Opacity" Value="0.88" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Card" Property="Opacity" Value="0.55" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- DataTemplate for Mouse Callout Card Content -->
+  <DataTemplate x:Key="MouseSlotCalloutTemplate">
+    <StackPanel>
+      <DockPanel Margin="0,0,0,4">
+        <Ellipse DockPanel.Dock="Left" Width="9" Height="9" VerticalAlignment="Center" Margin="0,0,7,0">
+          <Ellipse.Style>
+            <Style TargetType="Ellipse">
+              <Setter Property="Fill" Value="#CBD5E1" />
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding HasMacro}" Value="True">
+                  <Setter Property="Fill" Value="{StaticResource PrimaryBrush}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsActive}" Value="True">
+                  <Setter Property="Fill" Value="{StaticResource SuccessBrush}" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Ellipse.Style>
+        </Ellipse>
+        <TextBlock Text="{Binding Title}"
+                   FontSize="13"
+                   FontWeight="Bold"
+                   Foreground="{StaticResource TextPrimaryBrush}"
+                   TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+      <TextBlock Text="{Binding AssignedMacroName}"
+                 FontSize="12"
+                 FontWeight="SemiBold"
+                 TextTrimming="CharacterEllipsis">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding HasMacro}" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource PrimaryBrush}" />
+              </DataTrigger>
+              <DataTrigger Binding="{Binding IsActive}" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource SuccessBrush}" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+      <TextBlock Text="{Binding StatusDetail}"
+                 FontSize="11"
+                 Foreground="{StaticResource TextMutedBrush}"
+                 Margin="0,2,0,0"
+                 TextTrimming="CharacterEllipsis" />
+    </StackPanel>
+  </DataTemplate>
+
   <!-- Clean Slim Rounded ScrollBar -->
   <Style TargetType="Thumb" x:Key="ScrollThumbStyle">
     <Setter Property="Template">

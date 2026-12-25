@@ -50,9 +50,27 @@ public sealed partial class MainViewModel : ObservableObject
 
     public IReadOnlyList<TriggerActivationMode> ActivationModes { get; } = Enum.GetValues<TriggerActivationMode>();
 
+    public MouseButtonSlotViewModel LeftButtonSlot { get; } =
+        new(MouseTriggerButton.Left, "Chuột trái", "Nút nhấn chính bên trái");
+
+    public MouseButtonSlotViewModel RightButtonSlot { get; } =
+        new(MouseTriggerButton.Right, "Chuột phải", "Nút nhấn phụ bên phải");
+
+    public MouseButtonSlotViewModel MiddleButtonSlot { get; } =
+        new(MouseTriggerButton.Middle, "Nút giữa (Cuộn)", "Nhấn con lăn chuột");
+
+    public MouseButtonSlotViewModel XButton2Slot { get; } =
+        new(MouseTriggerButton.XButton2, "Nút hông 5 (Forward)", "Nút ngón cái phía trên");
+
+    public MouseButtonSlotViewModel XButton1Slot { get; } =
+        new(MouseTriggerButton.XButton1, "Nút hông 4 (Back)", "Nút ngón cái phía dưới");
+
     public string AppTitle => _appInfoService.AppName;
 
     public string VersionText => $"v{_appInfoService.Version}";
+
+    [ObservableProperty]
+    private int _selectedTabIndex;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
@@ -81,6 +99,7 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(StopRecordCommand))]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopPlayCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SelectMouseButtonCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(DuplicateMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteMacroCommand))]
@@ -226,11 +245,11 @@ public sealed partial class MainViewModel : ObservableObject
             if (Macros.Count > 0)
             {
                 SelectedMacro = Macros[0];
-                StatusText = $"Đã tải {Macros.Count} macro. Bấm \"Bật chương trình\" để kích hoạt nút chuột.";
+                StatusText = $"Đã tải {Macros.Count} macro. Chọn nút trên hình chuột để thiết lập hoặc bấm \"Bật chương trình\".";
             }
             else
             {
-                StatusText = "Chưa có macro nào. Bấm \"+ Mới\" hoặc \"Ghi thao tác\" để tạo macro đầu tiên.";
+                StatusText = "Chọn bất kỳ nút nào trên hình chuột để bắt đầu cài đặt macro.";
             }
 
             if (StartListeningOnLaunch)
@@ -471,6 +490,50 @@ public sealed partial class MainViewModel : ObservableObject
             StopPlay();
         }
     }
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task SelectMouseButtonAsync(MouseTriggerButton button)
+    {
+        if (button == MouseTriggerButton.None)
+        {
+            return;
+        }
+
+        MacroItemViewModel? existing = Macros.FirstOrDefault(m => m.TriggerButton == button && m.IsEnabled)
+            ?? Macros.FirstOrDefault(m => m.TriggerButton == button);
+
+        if (existing is null)
+        {
+            existing = new MacroItemViewModel(new Macro
+            {
+                Name = $"Macro {MacroDisplayHelper.GetTriggerLabel(button)}",
+                TriggerButton = button,
+                ActivationMode = TriggerActivationMode.NoRepeat,
+                SuppressTriggerButton = button != MouseTriggerButton.Left,
+                IsEnabled = true
+            }, OnMacroBindingChanged);
+
+            Macros.Insert(0, existing);
+            SyncTriggerBindings();
+
+            if (AutoSave)
+            {
+                await SaveMacroCoreAsync(existing);
+            }
+
+            StatusText = $"Đã tạo macro mới cho {MacroDisplayHelper.GetTriggerLabel(button)}. Hãy ghi hoặc thêm thao tác.";
+        }
+        else
+        {
+            StatusText = $"Đang thiết lập macro cho {MacroDisplayHelper.GetTriggerLabel(button)} (\"{existing.Name}\").";
+        }
+
+        SelectedMacro = existing;
+        SelectedTabIndex = 1;
+    }
+
+    [RelayCommand]
+    private void BackToMouseView() => SelectedTabIndex = 0;
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task CreateMacroAsync()
@@ -844,8 +907,30 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private void SyncTriggerBindings() =>
+    private void SyncTriggerBindings()
+    {
         _triggerEngine.UpdateBindings(Macros.Select(m => m.ToModel()));
+        RefreshMouseSlots();
+    }
+
+    private void RefreshMouseSlots()
+    {
+        MouseButtonSlotViewModel[] slots =
+        [
+            LeftButtonSlot,
+            RightButtonSlot,
+            MiddleButtonSlot,
+            XButton2Slot,
+            XButton1Slot
+        ];
+
+        foreach (MouseButtonSlotViewModel slot in slots)
+        {
+            MacroItemViewModel? assigned = Macros.FirstOrDefault(m => m.TriggerButton == slot.Button && m.IsEnabled)
+                ?? Macros.FirstOrDefault(m => m.TriggerButton == slot.Button);
+            slot.UpdateFromMacro(assigned);
+        }
+    }
 
     private MouseTriggerButton PickUnusedTriggerButton()
     {
@@ -881,6 +966,7 @@ public sealed partial class MainViewModel : ObservableObject
             Macro model = item.ToModel();
             await _macroRepository.SaveAsync(model);
             item.UpdatedAt = model.UpdatedAt;
+            RefreshMouseSlots();
             StatusText = $"Đã lưu \"{item.Name}\" ({item.Steps.Count} bước).";
             return true;
         }
