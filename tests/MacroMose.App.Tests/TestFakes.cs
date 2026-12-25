@@ -134,10 +134,6 @@ internal sealed class FakeDialogService : IDialogService
 {
     public bool ConfirmResult { get; set; } = true;
 
-    public string? OpenJsonResult { get; set; }
-
-    public string? SaveJsonResult { get; set; }
-
     public List<string> Errors { get; } = [];
 
     public List<string> Warnings { get; } = [];
@@ -147,10 +143,6 @@ internal sealed class FakeDialogService : IDialogService
     public void ShowError(string title, string message) => Errors.Add(message);
 
     public bool Confirm(string title, string message) => ConfirmResult;
-
-    public string? ShowOpenJsonDialog(string title) => OpenJsonResult;
-
-    public string? ShowSaveJsonDialog(string title, string defaultFileName) => SaveJsonResult;
 }
 
 internal sealed class FakeAppInfoService : IAppInfoService
@@ -178,12 +170,6 @@ internal sealed class InMemoryMacroRepository : IMacroRepository
         _store.Remove(id);
         return Task.CompletedTask;
     }
-
-    public Task ExportAsync(Macro macro, string filePath, CancellationToken cancellationToken = default) =>
-        Task.CompletedTask;
-
-    public Task<Macro> ImportAsync(string filePath, CancellationToken cancellationToken = default) =>
-        Task.FromResult(new Macro { Name = "Imported" });
 }
 
 internal sealed class InMemorySettingsStore : IAppSettingsStore

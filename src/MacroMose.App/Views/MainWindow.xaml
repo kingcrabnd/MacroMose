@@ -117,7 +117,6 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
-            <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
 
           <TextBlock Grid.Row="0"
@@ -216,17 +215,6 @@
               </ListBox.ItemTemplate>
             </ListBox>
           </Border>
-
-          <UniformGrid Grid.Row="3" Columns="2" Margin="0,10,0,0">
-            <Button Content="Nhập JSON"
-                    Command="{Binding ImportMacroCommand}"
-                    Style="{StaticResource CompactButtonStyle}"
-                    Margin="0,0,4,0" />
-            <Button Content="Xuất JSON"
-                    Command="{Binding ExportMacroCommand}"
-                    Style="{StaticResource CompactButtonStyle}"
-                    Margin="4,0,0,0" />
-          </UniformGrid>
         </Grid>
       </Border>
 

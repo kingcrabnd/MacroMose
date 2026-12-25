@@ -9,10 +9,6 @@ public interface IMacroRepository
     Task SaveAsync(Macro macro, CancellationToken cancellationToken = default);
 
     Task DeleteAsync(Guid id, CancellationToken cancellationToken = default);
-
-    Task ExportAsync(Macro macro, string filePath, CancellationToken cancellationToken = default);
-
-    Task<Macro> ImportAsync(string filePath, CancellationToken cancellationToken = default);
 }
 
 public interface IAppSettingsStore

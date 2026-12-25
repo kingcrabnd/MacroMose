@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -60,7 +59,6 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(DuplicateMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveMacroCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ExportMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddStepCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddKeyComboCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddMouseClickCommand))]
@@ -87,8 +85,6 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(DuplicateMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveMacroCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ImportMacroCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ExportMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddStepCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddKeyComboCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddMouseClickCommand))]
@@ -564,65 +560,6 @@ public sealed partial class MainViewModel : ObservableObject
         if (await SaveMacroCoreAsync(SelectedMacro))
         {
             _ = ShowSaveConfirmationAsync();
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(IsIdle))]
-    private async Task ImportMacroAsync()
-    {
-        string? filePath = _dialogService.ShowOpenJsonDialog("Nhập macro từ JSON");
-        if (string.IsNullOrWhiteSpace(filePath))
-        {
-            return;
-        }
-
-        try
-        {
-            Macro imported = await _macroRepository.ImportAsync(filePath);
-            await _macroRepository.SaveAsync(imported);
-
-            var vm = new MacroItemViewModel(imported, OnMacroBindingChanged);
-            Macros.Insert(0, vm);
-            SelectedMacro = vm;
-            SyncTriggerBindings();
-            StatusText = $"Đã nhập macro \"{vm.Name}\" ({vm.Steps.Count} bước).";
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Không thể nhập file JSON: {FilePath}", filePath);
-            _dialogService.ShowError("Lỗi nhập JSON", $"File JSON không hợp lệ:\n{ex.Message}");
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(CanManipulateSelectedMacro))]
-    private async Task ExportMacroAsync()
-    {
-        if (SelectedMacro is null)
-        {
-            return;
-        }
-
-        string safeFileName = string.Concat(SelectedMacro.Name.Split(Path.GetInvalidFileNameChars()));
-        if (string.IsNullOrWhiteSpace(safeFileName))
-        {
-            safeFileName = "macro";
-        }
-
-        string? filePath = _dialogService.ShowSaveJsonDialog("Xuất macro ra JSON", $"{safeFileName}.json");
-        if (string.IsNullOrWhiteSpace(filePath))
-        {
-            return;
-        }
-
-        try
-        {
-            await _macroRepository.ExportAsync(SelectedMacro.ToModel(), filePath);
-            StatusText = $"Đã xuất \"{SelectedMacro.Name}\" ra file JSON.";
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Không thể xuất file JSON: {FilePath}", filePath);
-            _dialogService.ShowError("Lỗi xuất JSON", ex.Message);
         }
     }
 
