@@ -156,7 +156,7 @@
                   <Setter Property="Foreground" Value="#475569" />
                   <Style.Triggers>
                     <DataTrigger Binding="{Binding IsListening}" Value="True">
-                      <Setter Property="Text" Value="Đang bật" />
+                      <Setter Property="Text" Value="Bật" />
                       <Setter Property="Foreground" Value="#15803D" />
                     </DataTrigger>
                     <DataTrigger Binding="{Binding IsRecording}" Value="True">
@@ -205,7 +205,7 @@
                   <Setter Property="Foreground" Value="#475569" />
                   <Style.Triggers>
                     <DataTrigger Binding="{Binding Crosshair.IsEnabled}" Value="True">
-                      <Setter Property="Text" Value="Đang bật" />
+                      <Setter Property="Text" Value="Bật" />
                       <Setter Property="Foreground" Value="#15803D" />
                     </DataTrigger>
                   </Style.Triggers>

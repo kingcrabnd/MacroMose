@@ -57,12 +57,15 @@
           </StackPanel>
         </StackPanel>
 
-        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-          <!-- Quick Crosshair Toggle -->
+        <UniformGrid Grid.Column="2" Columns="2" VerticalAlignment="Center">
+          <!-- Identical-size & unified-style Crosshair Toggle -->
           <Button Content="{Binding Crosshair.ToggleButtonText}"
                   Command="{Binding Crosshair.ToggleEnabledCommand}"
-                  Padding="14,8"
-                  Margin="0,0,8,0">
+                  Width="162"
+                  Height="34"
+                  Padding="12,0"
+                  Margin="0,0,8,0"
+                  ToolTip="Bật / Tắt lớp phủ tâm ngắm trên màn hình">
             <Button.Style>
               <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
                 <Setter Property="FontWeight" Value="SemiBold" />
@@ -70,34 +73,68 @@
                   <DataTrigger Binding="{Binding Crosshair.IsEnabled}" Value="True">
                     <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
                     <Setter Property="Foreground" Value="White" />
-                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
                   </DataTrigger>
+                  <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                      <Condition Binding="{Binding Crosshair.IsEnabled}" Value="True" />
+                      <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="#15803D" />
+                    <Setter Property="BorderBrush" Value="#15803D" />
+                  </MultiDataTrigger>
                 </Style.Triggers>
               </Style>
             </Button.Style>
           </Button>
 
-          <!-- Unified Macro Status & Toggle Button -->
+          <!-- Identical-size & unified-style Macro Toggle -->
           <Button Content="{Binding MainStatusButtonText}"
                   Command="{Binding PrimaryStatusActionCommand}"
-                  Padding="16,8">
+                  Width="162"
+                  Height="34"
+                  Padding="12,0"
+                  ToolTip="Bật / Tắt lắng nghe macro nút chuột (bấm để dừng khi đang ghi/chạy)">
             <Button.Style>
-              <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+              <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                <Setter Property="FontWeight" Value="SemiBold" />
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding IsListening}" Value="True">
                     <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
                   </DataTrigger>
+                  <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                      <Condition Binding="{Binding IsListening}" Value="True" />
+                      <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="#15803D" />
+                    <Setter Property="BorderBrush" Value="#15803D" />
+                  </MultiDataTrigger>
                   <DataTrigger Binding="{Binding IsRecording}" Value="True">
                     <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
                   </DataTrigger>
                   <DataTrigger Binding="{Binding IsPlaying}" Value="True">
                     <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
                   </DataTrigger>
+                  <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                      <Condition Binding="{Binding IsBusy}" Value="True" />
+                      <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="{StaticResource DangerHoverBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource DangerHoverBrush}" />
+                  </MultiDataTrigger>
                 </Style.Triggers>
               </Style>
             </Button.Style>
           </Button>
-        </StackPanel>
+        </UniformGrid>
       </Grid>
     </Border>
 

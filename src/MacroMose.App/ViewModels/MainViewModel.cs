@@ -187,10 +187,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string MainStatusButtonText => ExecutionState switch
     {
-        MacroExecutionState.Recording => "● Đang ghi — Dừng",
-        MacroExecutionState.Playing => "▶ Đang chạy — Dừng",
-        _ when IsListening => "● Bật / Tắt macro (Bật)",
-        _ => "○ Bật / Tắt macro"
+        MacroExecutionState.Recording => "● Macro: Đang ghi",
+        MacroExecutionState.Playing => "▶ Macro: Đang chạy",
+        _ when IsListening => "● Macro: Bật",
+        _ => "○ Macro: Tắt"
     };
 
     public MainViewModel(
