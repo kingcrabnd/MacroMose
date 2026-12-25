@@ -14,33 +14,24 @@ public sealed partial class MacroItemViewModel : ObservableObject
     private string _name;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SummaryText))]
     private bool _isEnabled;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TriggerBadgeText))]
-    [NotifyPropertyChangedFor(nameof(SummaryText))]
     private MouseTriggerButton _triggerButton;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TriggerBadgeText))]
-    [NotifyPropertyChangedFor(nameof(SummaryText))]
     private TriggerActivationMode _activationMode;
 
     [ObservableProperty]
     private bool _suppressTriggerButton;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SummaryText))]
     private int _repeatCount;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SummaryText))]
     private bool _isInfiniteRepeat;
-
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(SummaryText))]
-    private double _playbackSpeed;
 
     [ObservableProperty]
     private DateTimeOffset _updatedAt;
@@ -66,7 +57,6 @@ public sealed partial class MacroItemViewModel : ObservableObject
         _suppressTriggerButton = model.SuppressTriggerButton;
         _isInfiniteRepeat = model.RepeatCount == -1;
         _repeatCount = _isInfiniteRepeat ? 1 : Math.Max(1, model.RepeatCount);
-        _playbackSpeed = model.PlaybackSpeed > 0 ? model.PlaybackSpeed : 1.0;
         _updatedAt = model.UpdatedAt;
 
         for (int i = 0; i < model.Steps.Count; i++)
@@ -84,17 +74,6 @@ public sealed partial class MacroItemViewModel : ObservableObject
     partial void OnActivationModeChanged(TriggerActivationMode value) => _onBindingChanged?.Invoke(this);
 
     partial void OnSuppressTriggerButtonChanged(bool value) => _onBindingChanged?.Invoke(this);
-
-    partial void OnPlaybackSpeedChanged(double value)
-    {
-        if (value <= 0)
-        {
-            PlaybackSpeed = 1.0;
-            return;
-        }
-
-        _onBindingChanged?.Invoke(this);
-    }
 
     partial void OnRepeatCountChanged(int value)
     {
@@ -136,7 +115,6 @@ public sealed partial class MacroItemViewModel : ObservableObject
         ActivationMode = ActivationMode,
         SuppressTriggerButton = SuppressTriggerButton,
         RepeatCount = IsInfiniteRepeat ? -1 : Math.Max(1, RepeatCount),
-        PlaybackSpeed = PlaybackSpeed > 0 ? PlaybackSpeed : 1.0,
         UpdatedAt = UpdatedAt,
         Steps = Steps.Select(s => s.ToModel()).ToList()
     };

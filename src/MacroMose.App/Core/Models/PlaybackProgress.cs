@@ -1,5 +1,3 @@
-using MacroMose.App.Core.Models;
-
 namespace MacroMose.App.Core.Models;
 
 public enum MacroExecutionState
@@ -16,5 +14,4 @@ public sealed record PlaybackProgress(
     int TotalSteps,
     bool IsCompleted,
     bool IsCancelled,
-    string? ErrorMessage = null,
-    string? MacroName = null);
+    string? ErrorMessage = null);

@@ -26,7 +26,6 @@ public sealed class JsonMacroRepositoryTests : IDisposable
             ActivationMode = TriggerActivationMode.Toggle,
             SuppressTriggerButton = true,
             RepeatCount = 3,
-            PlaybackSpeed = 1.5,
             Steps =
             [
                 new MacroStep { ActionType = MacroActionType.KeyDown, VirtualKey = 0xA2, DelayBeforeMs = 0 },

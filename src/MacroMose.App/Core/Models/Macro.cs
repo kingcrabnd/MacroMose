@@ -25,14 +25,9 @@ public sealed class Macro
     public List<MacroStep> Steps { get; set; } = [];
 
     /// <summary>
-    /// Repeat count for manual Play (or NoRepeat fallback). Use -1 for infinite loop until stopped.
+    /// Repeat count for manual test playback. Use -1 for infinite loop until stopped.
     /// </summary>
     public int RepeatCount { get; set; } = 1;
-
-    /// <summary>
-    /// Speed multiplier (e.g., 0.5, 1.0, 2.0, 5.0).
-    /// </summary>
-    public double PlaybackSpeed { get; set; } = 1.0;
 
     public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
 
@@ -45,7 +40,6 @@ public sealed class Macro
         ActivationMode = ActivationMode,
         SuppressTriggerButton = SuppressTriggerButton,
         RepeatCount = RepeatCount,
-        PlaybackSpeed = PlaybackSpeed,
         UpdatedAt = DateTimeOffset.UtcNow,
         Steps = Steps.Select(step => step.Clone()).ToList()
     };

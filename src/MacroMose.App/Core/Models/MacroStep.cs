@@ -22,8 +22,6 @@ public sealed class MacroStep
     /// <summary>Delay in milliseconds before executing this step.</summary>
     public int DelayBeforeMs { get; set; }
 
-    public bool IsKeyboardAction => ActionType is MacroActionType.KeyDown or MacroActionType.KeyUp;
-
     public MacroStep Clone() => new()
     {
         ActionType = ActionType,

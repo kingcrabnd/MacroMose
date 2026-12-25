@@ -12,10 +12,6 @@ public sealed class PrecisionTimeProvider : ITimeProvider
     private const double SleepThresholdMs = 15.0;
     private const double SleepGuardMs = 8.0;
 
-    public long GetTimestamp() => Stopwatch.GetTimestamp();
-
-    public long TimestampFrequency => Stopwatch.Frequency;
-
     public double GetElapsedMilliseconds(long startTimestamp, long endTimestamp) =>
         (endTimestamp - startTimestamp) * 1000.0 / Stopwatch.Frequency;
 

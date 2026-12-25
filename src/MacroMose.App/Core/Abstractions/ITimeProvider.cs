@@ -5,10 +5,6 @@ namespace MacroMose.App.Core.Abstractions;
 /// </summary>
 public interface ITimeProvider
 {
-    long GetTimestamp();
-
-    long TimestampFrequency { get; }
-
     double GetElapsedMilliseconds(long startTimestamp, long endTimestamp);
 
     void WaitMilliseconds(double milliseconds, CancellationToken cancellationToken);

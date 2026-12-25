@@ -47,15 +47,9 @@ internal sealed class FakeKeyboardHook : IKeyboardHook
 
 internal sealed class FakeTimeProvider : ITimeProvider
 {
-    public long CurrentTimestampMs { get; set; }
-
     public List<double> WaitedMilliseconds { get; } = [];
 
     public Action<double>? OnWait { get; set; }
-
-    public long GetTimestamp() => CurrentTimestampMs;
-
-    public long TimestampFrequency => 1000;
 
     public double GetElapsedMilliseconds(long startTimestamp, long endTimestamp) => endTimestamp - startTimestamp;
 

@@ -68,11 +68,10 @@ public sealed class MacroPlayer : IDisposable
 
         if (macro.Steps.Count == 0)
         {
-            progress?.Report(new PlaybackProgress(0, 0, 0, 0, IsCompleted: true, IsCancelled: false, MacroName: macro.Name));
+            progress?.Report(new PlaybackProgress(0, 0, 0, 0, IsCompleted: true, IsCancelled: false));
             return Task.CompletedTask;
         }
 
-        double speed = macro.PlaybackSpeed > 0 ? Math.Clamp(macro.PlaybackSpeed, 0.1, 20.0) : 1.0;
         int requestedRepeat = repeatCountOverride ?? macro.RepeatCount;
         int repeatCount = requestedRepeat == -1 ? -1 : Math.Max(1, requestedRepeat);
         List<MacroStep> stepsSnapshot = macro.Steps.Select(s => s.Clone()).ToList();
@@ -92,7 +91,7 @@ public sealed class MacroPlayer : IDisposable
         }
 
         return Task.Run(
-            () => ExecutePlayback(macro.Name, stepsSnapshot, repeatCount, speed, progress, linkedCts),
+            () => ExecutePlayback(stepsSnapshot, repeatCount, progress, linkedCts),
             CancellationToken.None);
     }
 
@@ -108,10 +107,8 @@ public sealed class MacroPlayer : IDisposable
     }
 
     private void ExecutePlayback(
-        string macroName,
         List<MacroStep> steps,
         int repeatCount,
-        double speed,
         IProgress<PlaybackProgress>? progress,
         CancellationTokenSource cts)
     {
@@ -139,8 +136,7 @@ public sealed class MacroPlayer : IDisposable
                     MacroStep step = steps[i];
                     if (step.DelayBeforeMs > 0)
                     {
-                        double scaledDelay = step.DelayBeforeMs / speed;
-                        _timeProvider.WaitMilliseconds(scaledDelay, token);
+                        _timeProvider.WaitMilliseconds(step.DelayBeforeMs, token);
                     }
 
                     token.ThrowIfCancellationRequested();
@@ -155,8 +151,7 @@ public sealed class MacroPlayer : IDisposable
                             currentStepIndex,
                             steps.Count,
                             IsCompleted: false,
-                            IsCancelled: false,
-                            MacroName: macroName));
+                            IsCancelled: false));
                     }
                 }
             }
@@ -167,8 +162,7 @@ public sealed class MacroPlayer : IDisposable
                 steps.Count,
                 steps.Count,
                 IsCompleted: true,
-                IsCancelled: false,
-                MacroName: macroName));
+                IsCancelled: false));
         }
         catch (OperationCanceledException)
         {
@@ -178,8 +172,7 @@ public sealed class MacroPlayer : IDisposable
                 currentStepIndex,
                 steps.Count,
                 IsCompleted: false,
-                IsCancelled: true,
-                MacroName: macroName));
+                IsCancelled: true));
         }
         catch (Exception ex)
         {
@@ -190,8 +183,7 @@ public sealed class MacroPlayer : IDisposable
                 steps.Count,
                 IsCompleted: false,
                 IsCancelled: false,
-                ErrorMessage: ex.Message,
-                MacroName: macroName));
+                ErrorMessage: ex.Message));
         }
         finally
         {

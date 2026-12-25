@@ -464,7 +464,6 @@ public sealed partial class MainViewModel : ObservableObject
         _player.Stop();
     }
 
-    [RelayCommand]
     private async Task EmergencyStopAsync()
     {
         if (IsRecording)

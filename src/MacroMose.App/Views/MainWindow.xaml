@@ -8,6 +8,7 @@
         mc:Ignorable="d"
         d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
         Title="{Binding AppTitle, StringFormat={}{0} — Macro Chuột &amp; Phím}"
+        Icon="pack://application:,,,/Assets/app.ico"
         Width="1120"
         Height="720"
         MinWidth="880"
@@ -37,16 +38,22 @@
         </Grid.ColumnDefinitions>
 
         <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-          <TextBlock Text="{Binding AppTitle}"
-                     FontSize="20"
-                     FontWeight="Bold"
-                     Foreground="{StaticResource TextPrimaryBrush}"
-                     VerticalAlignment="Center" />
-          <TextBlock Text="Macro Chuột &amp; Phím"
-                     FontSize="12"
-                     Foreground="{StaticResource TextMutedBrush}"
-                     VerticalAlignment="Center"
-                     Margin="10,2,0,0" />
+          <Image Source="pack://application:,,,/Assets/logo.png"
+                 Width="34"
+                 Height="34"
+                 RenderOptions.BitmapScalingMode="HighQuality"
+                 VerticalAlignment="Center"
+                 Margin="0,0,10,0" />
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding AppTitle}"
+                       FontSize="18"
+                       FontWeight="Bold"
+                       Foreground="{StaticResource TextPrimaryBrush}"
+                       LineHeight="20" />
+            <TextBlock Text="Macro Chuột &amp; Phím"
+                       FontSize="11"
+                       Foreground="{StaticResource TextMutedBrush}" />
+          </StackPanel>
         </StackPanel>
 
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -234,6 +241,12 @@
             <Border Style="{StaticResource CardBorderStyle}"
                     Visibility="{Binding SelectedMacro, Converter={StaticResource NullToVisibleInverseConverter}}">
               <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="420">
+                <Image Source="pack://application:,,,/Assets/logo.png"
+                       Width="64"
+                       Height="64"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,12" />
                 <TextBlock Text="Chưa chọn macro nào"
                            FontSize="18"
                            FontWeight="Bold"

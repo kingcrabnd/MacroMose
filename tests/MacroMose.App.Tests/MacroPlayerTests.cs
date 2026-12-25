@@ -6,7 +6,7 @@ namespace MacroMose.App.Tests;
 public sealed class MacroPlayerTests
 {
     [Fact]
-    public async Task PlayAsync_ExecutesKeyboardAndMouseComboWithSpeedScaling()
+    public async Task PlayAsync_ExecutesKeyboardAndMouseComboWithExactDelays()
     {
         var simulator = new RecordingInputSimulator();
         var time = new FakeTimeProvider();
@@ -16,7 +16,6 @@ public sealed class MacroPlayerTests
         {
             Name = "Ctrl+C then Click",
             RepeatCount = 1,
-            PlaybackSpeed = 2.0,
             Steps =
             [
                 new MacroStep { ActionType = MacroActionType.KeyDown, VirtualKey = 0xA2, DelayBeforeMs = 0 },
@@ -34,7 +33,7 @@ public sealed class MacroPlayerTests
             ["KeyDown(162)", "KeyDown(67)", "KeyUp(67)", "KeyUp(162)", "MouseDown(Left)", "MouseUp(Left)"],
             simulator.Actions);
 
-        Assert.Equal([20.0, 20.0, 20.0, 30.0, 20.0], time.WaitedMilliseconds);
+        Assert.Equal([40.0, 40.0, 40.0, 60.0, 40.0], time.WaitedMilliseconds);
         Assert.Empty(simulator.PressedKeys);
         Assert.Empty(simulator.PressedMouseButtons);
     }
@@ -53,7 +52,6 @@ public sealed class MacroPlayerTests
         {
             Name = "Held combo cancelled",
             RepeatCount = 1,
-            PlaybackSpeed = 1.0,
             Steps =
             [
                 new MacroStep { ActionType = MacroActionType.KeyDown, VirtualKey = 0xA0, DelayBeforeMs = 0 },
@@ -93,7 +91,6 @@ public sealed class MacroPlayerTests
         {
             Name = "Infinite Key",
             RepeatCount = -1,
-            PlaybackSpeed = 1.0,
             Steps =
             [
                 new MacroStep { ActionType = MacroActionType.KeyDown, VirtualKey = 0x20, DelayBeforeMs = 0 },
