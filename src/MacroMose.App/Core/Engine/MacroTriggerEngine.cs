@@ -32,8 +32,6 @@ public sealed class MacroTriggerEngine : IDisposable
         _canTrigger = canTrigger ?? (() => true);
     }
 
-    public bool IsListening => _isListening;
-
     public event EventHandler<Macro>? MacroTriggered;
 
     public event EventHandler<PlaybackProgress>? TriggerPlaybackProgress;

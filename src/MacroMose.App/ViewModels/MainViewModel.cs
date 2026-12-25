@@ -52,19 +52,19 @@ public sealed partial class MainViewModel : ObservableObject
     public IReadOnlyList<TriggerActivationMode> ActivationModes { get; } = Enum.GetValues<TriggerActivationMode>();
 
     public MouseButtonSlotViewModel LeftButtonSlot { get; } =
-        new(MouseTriggerButton.Left, "Chuột trái", "Nút nhấn chính bên trái");
+        new(MouseTriggerButton.Left, "Chuột trái");
 
     public MouseButtonSlotViewModel RightButtonSlot { get; } =
-        new(MouseTriggerButton.Right, "Chuột phải", "Nút nhấn phụ bên phải");
+        new(MouseTriggerButton.Right, "Chuột phải");
 
     public MouseButtonSlotViewModel MiddleButtonSlot { get; } =
-        new(MouseTriggerButton.Middle, "Nút giữa (Cuộn)", "Nhấn con lăn chuột");
+        new(MouseTriggerButton.Middle, "Nút giữa (Cuộn)");
 
     public MouseButtonSlotViewModel XButton2Slot { get; } =
-        new(MouseTriggerButton.XButton2, "Nút hông 5 (Forward)", "Nút ngón cái phía trên");
+        new(MouseTriggerButton.XButton2, "Nút hông 5 (Forward)");
 
     public MouseButtonSlotViewModel XButton1Slot { get; } =
-        new(MouseTriggerButton.XButton1, "Nút hông 4 (Back)", "Nút ngón cái phía dưới");
+        new(MouseTriggerButton.XButton1, "Nút hông 4 (Back)");
 
     public CrosshairViewModel Crosshair { get; }
 
