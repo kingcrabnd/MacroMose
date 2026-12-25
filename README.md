@@ -20,7 +20,8 @@ Khi bạn nhấn một **nút trên chuột** (ví dụ: Nút hông 4 / Back, N�
 - **Ghi thao tác thực tế (Chuột + Bàn phím):** tự lọc phím auto-repeat khi giữ phím, tuỳ chọn bật/tắt ghi di chuyển chuột.
 - **Chế độ Lắng nghe (`● Bật lắng nghe`):** bật/tắt toàn cục; có thể bật tự động khi mở app.
 - **An toàn chống kẹt phím/chuột:** luôn nhả toàn bộ phím và nút chuột đang giữ trong `finally` khi dừng khẩn cấp (`ESC`) hoặc có lỗi.
-- **Quản lý macro & JSON:** bật/tắt từng macro, tạo mới, đổi tên, nhân bản, xoá, tự động lưu, Import/Export JSON.
+- **Quản lý macro:** bật/tắt từng macro, tạo mới, đổi tên, nhân bản, xoá, tự động lưu.
+- **Tâm ngắm màn hình (tích hợp ScreenCrosshair):** lớp phủ xuyên chuột (`WS_EX_TRANSPARENT`), luôn nổi trên cùng, hỗ trợ 5 hình dạng (`Chấm tròn`, `Dấu cộng`, `Vòng tròn`, `Vòng tròn có tâm`, `Chữ X`), chỉnh kích thước `2–40 px`, chọn màu sắc, xem trước trực tiếp và căn chỉnh vị trí từng pixel.
 - Lưu trữ tự động tại `%AppData%\MacroMose\` (`macros\`, `settings.json`, `logs\`).
 
 ## Phím tắt mặc định

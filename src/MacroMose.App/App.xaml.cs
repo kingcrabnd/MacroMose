@@ -62,8 +62,11 @@ public partial class App : Application
         // App Services
         services.AddSingleton<IAppInfoService, AppInfoService>();
         services.AddSingleton<IDialogService, WpfDialogService>();
+        services.AddSingleton<ICrosshairOverlayService, CrosshairOverlayService>();
+        services.AddSingleton<SystemTrayService>();
 
         // ViewModels
+        services.AddSingleton<CrosshairViewModel>();
         services.AddSingleton<MainViewModel>();
 
         // Views
@@ -79,6 +82,21 @@ public partial class App : Application
 
         MainViewModel viewModel = _host.Services.GetRequiredService<MainViewModel>();
         MainWindow mainWindow = _host.Services.GetRequiredService<MainWindow>();
+        SystemTrayService trayService = _host.Services.GetRequiredService<SystemTrayService>();
+        trayService.AttachHandlers(
+            openWindow: mainWindow.RestoreFromTray,
+            exitApp: () =>
+            {
+                mainWindow.AllowClose();
+                Shutdown();
+            });
+
+        SessionEnding += (_, _) =>
+        {
+            mainWindow.AllowClose();
+            Shutdown();
+        };
+
         mainWindow.Show();
 
         try
@@ -100,6 +118,8 @@ public partial class App : Application
             _host.Services.GetService<MacroPlayer>()?.Stop();
             _host.Services.GetService<MacroTriggerEngine>()?.Dispose();
             _host.Services.GetService<MacroRecorder>()?.Dispose();
+            _host.Services.GetService<SystemTrayService>()?.Dispose();
+            _host.Services.GetService<ICrosshairOverlayService>()?.Dispose();
             _host.Services.GetService<IHotkeyManager>()?.Dispose();
             _host.Services.GetService<IKeyboardHook>()?.Dispose();
             _host.Services.GetService<IMouseHook>()?.Dispose();

@@ -15,7 +15,7 @@ public sealed class JsonMacroRepositoryTests : IDisposable
     }
 
     [Fact]
-    public async Task SaveLoadExportImportDelete_RoundTripsTriggerAndKeyboardSteps()
+    public async Task SaveLoadDelete_RoundTripsTriggerAndKeyboardSteps()
     {
         var repository = new JsonMacroRepository(_tempDirectory);
         var macro = new Macro
@@ -44,15 +44,6 @@ public sealed class JsonMacroRepositoryTests : IDisposable
         Assert.True(loaded[0].SuppressTriggerButton);
         Assert.Equal(4, loaded[0].Steps.Count);
         Assert.Equal(0x43, loaded[0].Steps[1].VirtualKey);
-
-        string exportPath = Path.Combine(_tempDirectory, "exported", "sample.json");
-        await repository.ExportAsync(macro, exportPath);
-        Assert.True(File.Exists(exportPath));
-
-        Macro imported = await repository.ImportAsync(exportPath);
-        Assert.NotEqual(macro.Id, imported.Id);
-        Assert.Equal(macro.Name, imported.Name);
-        Assert.Equal(macro.TriggerButton, imported.TriggerButton);
 
         await repository.DeleteAsync(macro.Id);
         Assert.Empty(await repository.LoadAllAsync());

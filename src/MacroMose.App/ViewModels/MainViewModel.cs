@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.IO;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -40,6 +39,7 @@ public sealed partial class MainViewModel : ObservableObject
     private bool _isInitializing;
     private bool _suppressAutoSave;
     private int _saveFeedbackVersion;
+    private int _settingsFeedbackVersion;
     private List<MacroStep>? _stepsBackupBeforeRecord;
     private bool _createdMacroForCurrentRecord;
 
@@ -51,16 +51,35 @@ public sealed partial class MainViewModel : ObservableObject
 
     public IReadOnlyList<TriggerActivationMode> ActivationModes { get; } = Enum.GetValues<TriggerActivationMode>();
 
+    public MouseButtonSlotViewModel LeftButtonSlot { get; } =
+        new(MouseTriggerButton.Left, "Chuột trái", "Nút nhấn chính bên trái");
+
+    public MouseButtonSlotViewModel RightButtonSlot { get; } =
+        new(MouseTriggerButton.Right, "Chuột phải", "Nút nhấn phụ bên phải");
+
+    public MouseButtonSlotViewModel MiddleButtonSlot { get; } =
+        new(MouseTriggerButton.Middle, "Nút giữa (Cuộn)", "Nhấn con lăn chuột");
+
+    public MouseButtonSlotViewModel XButton2Slot { get; } =
+        new(MouseTriggerButton.XButton2, "Nút hông 5 (Forward)", "Nút ngón cái phía trên");
+
+    public MouseButtonSlotViewModel XButton1Slot { get; } =
+        new(MouseTriggerButton.XButton1, "Nút hông 4 (Back)", "Nút ngón cái phía dưới");
+
+    public CrosshairViewModel Crosshair { get; }
+
     public string AppTitle => _appInfoService.AppName;
 
     public string VersionText => $"v{_appInfoService.Version}";
+
+    [ObservableProperty]
+    private int _selectedTabIndex;
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
     [NotifyCanExecuteChangedFor(nameof(DuplicateMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveMacroCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ExportMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddStepCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddKeyComboCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddMouseClickCommand))]
@@ -83,12 +102,11 @@ public sealed partial class MainViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(StopRecordCommand))]
     [NotifyCanExecuteChangedFor(nameof(PlayCommand))]
     [NotifyCanExecuteChangedFor(nameof(StopPlayCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SelectMouseButtonCommand))]
     [NotifyCanExecuteChangedFor(nameof(CreateMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(DuplicateMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(DeleteMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(SaveMacroCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ImportMacroCommand))]
-    [NotifyCanExecuteChangedFor(nameof(ExportMacroCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddStepCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddKeyComboCommand))]
     [NotifyCanExecuteChangedFor(nameof(AddMouseClickCommand))]
@@ -153,6 +171,12 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string SaveButtonText => IsSaveConfirmed ? "✓ Đã lưu" : "Lưu macro";
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SaveSettingsButtonText))]
+    private bool _isSettingsSaved;
+
+    public string SaveSettingsButtonText => IsSettingsSaved ? "✓ Đã lưu" : "Lưu cài đặt";
+
     public bool IsIdle => ExecutionState == MacroExecutionState.Idle;
 
     public bool IsRecording => ExecutionState == MacroExecutionState.Recording;
@@ -163,10 +187,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string MainStatusButtonText => ExecutionState switch
     {
-        MacroExecutionState.Recording => "● Đang ghi thao tác — Dừng ghi",
-        MacroExecutionState.Playing => "▶ Đang chạy macro — Dừng chạy",
-        _ when IsListening => "● Đang hoạt động — Tắt chương trình",
-        _ => "○ Tạm dừng — Bật chương trình"
+        MacroExecutionState.Recording => "● Đang ghi — Dừng",
+        MacroExecutionState.Playing => "▶ Đang chạy — Dừng",
+        _ when IsListening => "● Bật / Tắt macro (Bật)",
+        _ => "○ Bật / Tắt macro"
     };
 
     public MainViewModel(
@@ -178,6 +202,7 @@ public sealed partial class MainViewModel : ObservableObject
         IAppSettingsStore settingsStore,
         IDialogService dialogService,
         IAppInfoService appInfoService,
+        CrosshairViewModel crosshair,
         ILogger<MainViewModel> logger,
         Action<Action>? dispatchToUi = null)
     {
@@ -189,6 +214,7 @@ public sealed partial class MainViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(settingsStore);
         ArgumentNullException.ThrowIfNull(dialogService);
         ArgumentNullException.ThrowIfNull(appInfoService);
+        ArgumentNullException.ThrowIfNull(crosshair);
         ArgumentNullException.ThrowIfNull(logger);
 
         _recorder = recorder;
@@ -199,6 +225,7 @@ public sealed partial class MainViewModel : ObservableObject
         _settingsStore = settingsStore;
         _dialogService = dialogService;
         _appInfoService = appInfoService;
+        Crosshair = crosshair;
         _logger = logger;
         _dispatchToUi = dispatchToUi ?? DefaultDispatch;
 
@@ -230,11 +257,11 @@ public sealed partial class MainViewModel : ObservableObject
             if (Macros.Count > 0)
             {
                 SelectedMacro = Macros[0];
-                StatusText = $"Đã tải {Macros.Count} macro. Bấm \"Bật chương trình\" để kích hoạt nút chuột.";
+                StatusText = $"Đã tải {Macros.Count} macro. Chọn nút trên hình chuột để thiết lập hoặc bấm \"Bật / Tắt macro\".";
             }
             else
             {
-                StatusText = "Chưa có macro nào. Bấm \"+ Mới\" hoặc \"Ghi thao tác\" để tạo macro đầu tiên.";
+                StatusText = "Chọn bất kỳ nút nào trên hình chuột để bắt đầu cài đặt macro.";
             }
 
             if (StartListeningOnLaunch)
@@ -477,6 +504,50 @@ public sealed partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task SelectMouseButtonAsync(MouseTriggerButton button)
+    {
+        if (button == MouseTriggerButton.None)
+        {
+            return;
+        }
+
+        MacroItemViewModel? existing = Macros.FirstOrDefault(m => m.TriggerButton == button && m.IsEnabled)
+            ?? Macros.FirstOrDefault(m => m.TriggerButton == button);
+
+        if (existing is null)
+        {
+            existing = new MacroItemViewModel(new Macro
+            {
+                Name = $"Macro {MacroDisplayHelper.GetTriggerLabel(button)}",
+                TriggerButton = button,
+                ActivationMode = TriggerActivationMode.NoRepeat,
+                SuppressTriggerButton = button != MouseTriggerButton.Left,
+                IsEnabled = true
+            }, OnMacroBindingChanged);
+
+            Macros.Insert(0, existing);
+            SyncTriggerBindings();
+
+            if (AutoSave)
+            {
+                await SaveMacroCoreAsync(existing);
+            }
+
+            StatusText = $"Đã tạo macro mới cho {MacroDisplayHelper.GetTriggerLabel(button)}. Hãy ghi hoặc thêm thao tác.";
+        }
+        else
+        {
+            StatusText = $"Đang thiết lập macro cho {MacroDisplayHelper.GetTriggerLabel(button)} (\"{existing.Name}\").";
+        }
+
+        SelectedMacro = existing;
+        SelectedTabIndex = 1;
+    }
+
+    [RelayCommand]
+    private void BackToMouseView() => SelectedTabIndex = 0;
+
+    [RelayCommand(CanExecute = nameof(IsIdle))]
     private async Task CreateMacroAsync()
     {
         var item = new MacroItemViewModel(new Macro
@@ -564,65 +635,6 @@ public sealed partial class MainViewModel : ObservableObject
         if (await SaveMacroCoreAsync(SelectedMacro))
         {
             _ = ShowSaveConfirmationAsync();
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(IsIdle))]
-    private async Task ImportMacroAsync()
-    {
-        string? filePath = _dialogService.ShowOpenJsonDialog("Nhập macro từ JSON");
-        if (string.IsNullOrWhiteSpace(filePath))
-        {
-            return;
-        }
-
-        try
-        {
-            Macro imported = await _macroRepository.ImportAsync(filePath);
-            await _macroRepository.SaveAsync(imported);
-
-            var vm = new MacroItemViewModel(imported, OnMacroBindingChanged);
-            Macros.Insert(0, vm);
-            SelectedMacro = vm;
-            SyncTriggerBindings();
-            StatusText = $"Đã nhập macro \"{vm.Name}\" ({vm.Steps.Count} bước).";
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Không thể nhập file JSON: {FilePath}", filePath);
-            _dialogService.ShowError("Lỗi nhập JSON", $"File JSON không hợp lệ:\n{ex.Message}");
-        }
-    }
-
-    [RelayCommand(CanExecute = nameof(CanManipulateSelectedMacro))]
-    private async Task ExportMacroAsync()
-    {
-        if (SelectedMacro is null)
-        {
-            return;
-        }
-
-        string safeFileName = string.Concat(SelectedMacro.Name.Split(Path.GetInvalidFileNameChars()));
-        if (string.IsNullOrWhiteSpace(safeFileName))
-        {
-            safeFileName = "macro";
-        }
-
-        string? filePath = _dialogService.ShowSaveJsonDialog("Xuất macro ra JSON", $"{safeFileName}.json");
-        if (string.IsNullOrWhiteSpace(filePath))
-        {
-            return;
-        }
-
-        try
-        {
-            await _macroRepository.ExportAsync(SelectedMacro.ToModel(), filePath);
-            StatusText = $"Đã xuất \"{SelectedMacro.Name}\" ra file JSON.";
-        }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Không thể xuất file JSON: {FilePath}", filePath);
-            _dialogService.ShowError("Lỗi xuất JSON", ex.Message);
         }
     }
 
@@ -798,11 +810,13 @@ public sealed partial class MainViewModel : ObservableObject
         _settings.MinimumMoveIntervalMs = Math.Max(0, MinimumMoveIntervalMs);
         _settings.AutoSave = AutoSave;
         _settings.StartListeningOnLaunch = StartListeningOnLaunch;
+        _settings.Crosshair = Crosshair.ToSettings();
 
         try
         {
             await _settingsStore.SaveAsync(_settings);
             StatusText = "Đã lưu cài đặt.";
+            _ = ShowSettingsSavedConfirmationAsync();
         }
         catch (Exception ex)
         {
@@ -907,8 +921,30 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private void SyncTriggerBindings() =>
+    private void SyncTriggerBindings()
+    {
         _triggerEngine.UpdateBindings(Macros.Select(m => m.ToModel()));
+        RefreshMouseSlots();
+    }
+
+    private void RefreshMouseSlots()
+    {
+        MouseButtonSlotViewModel[] slots =
+        [
+            LeftButtonSlot,
+            RightButtonSlot,
+            MiddleButtonSlot,
+            XButton2Slot,
+            XButton1Slot
+        ];
+
+        foreach (MouseButtonSlotViewModel slot in slots)
+        {
+            MacroItemViewModel? assigned = Macros.FirstOrDefault(m => m.TriggerButton == slot.Button && m.IsEnabled)
+                ?? Macros.FirstOrDefault(m => m.TriggerButton == slot.Button);
+            slot.UpdateFromMacro(assigned);
+        }
+    }
 
     private MouseTriggerButton PickUnusedTriggerButton()
     {
@@ -944,6 +980,7 @@ public sealed partial class MainViewModel : ObservableObject
             Macro model = item.ToModel();
             await _macroRepository.SaveAsync(model);
             item.UpdatedAt = model.UpdatedAt;
+            RefreshMouseSlots();
             StatusText = $"Đã lưu \"{item.Name}\" ({item.Steps.Count} bước).";
             return true;
         }
@@ -969,6 +1006,18 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
+    private async Task ShowSettingsSavedConfirmationAsync()
+    {
+        int version = ++_settingsFeedbackVersion;
+        IsSettingsSaved = true;
+
+        await Task.Delay(2500);
+        if (_settingsFeedbackVersion == version)
+        {
+            IsSettingsSaved = false;
+        }
+    }
+
     partial void OnSelectedMacroChanged(MacroItemViewModel? value)
     {
         _saveFeedbackVersion++;
@@ -986,6 +1035,7 @@ public sealed partial class MainViewModel : ObservableObject
         RecordHotkeyText = _settings.RecordHotkey.ToDisplayString();
         PlayHotkeyText = _settings.PlayHotkey.ToDisplayString();
         EmergencyStopHotkeyText = _settings.EmergencyStopHotkey.ToDisplayString();
+        Crosshair.LoadFrom(_settings.Crosshair ?? new CrosshairSettings());
     }
 
     private void RegisterPersistentHotkeys()

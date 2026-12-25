@@ -30,6 +30,7 @@ public sealed class MainViewModelTests
             new InMemorySettingsStore(),
             dialogs ?? new FakeDialogService(),
             new FakeAppInfoService(),
+            new CrosshairViewModel(new FakeCrosshairOverlayService()),
             NullLogger<MainViewModel>.Instance,
             dispatchToUi: action => action());
     }
@@ -135,15 +136,15 @@ public sealed class MainViewModelTests
         await vm.InitializeAsync();
 
         Assert.False(vm.IsListening);
-        Assert.Contains("Tạm dừng", vm.MainStatusButtonText);
+        Assert.Equal("○ Bật / Tắt macro", vm.MainStatusButtonText);
 
         await vm.PrimaryStatusActionCommand.ExecuteAsync(null);
         Assert.True(vm.IsListening);
-        Assert.Contains("Đang hoạt động", vm.MainStatusButtonText);
+        Assert.Contains("(Bật)", vm.MainStatusButtonText);
 
         await vm.PrimaryStatusActionCommand.ExecuteAsync(null);
         Assert.False(vm.IsListening);
-        Assert.Contains("Tạm dừng", vm.MainStatusButtonText);
+        Assert.Equal("○ Bật / Tắt macro", vm.MainStatusButtonText);
     }
 
     [Fact]
@@ -161,5 +162,40 @@ public sealed class MainViewModelTests
         Assert.True(vm.IsSaveConfirmed);
         Assert.Equal("✓ Đã lưu", vm.SaveButtonText);
         Assert.Contains("Đã lưu", vm.SaveFeedbackText);
+    }
+
+    [Fact]
+    public async Task SelectMouseButton_CreatesOrSelectsMacroAndSwitchesToEditorTab()
+    {
+        MainViewModel vm = CreateViewModel();
+        await vm.InitializeAsync();
+
+        Assert.Equal(0, vm.SelectedTabIndex);
+        Assert.False(vm.XButton1Slot.HasMacro);
+
+        // Clicking XButton1 on mouse diagram creates a new macro for XButton1 and switches to Tab 1
+        await vm.SelectMouseButtonCommand.ExecuteAsync(MouseTriggerButton.XButton1);
+
+        Assert.Equal(1, vm.SelectedTabIndex);
+        Assert.NotNull(vm.SelectedMacro);
+        Assert.Equal(MouseTriggerButton.XButton1, vm.SelectedMacro!.TriggerButton);
+        Assert.True(vm.SelectedMacro.SuppressTriggerButton);
+        Assert.True(vm.XButton1Slot.HasMacro);
+
+        // Back button returns to mouse diagram
+        vm.BackToMouseViewCommand.Execute(null);
+        Assert.Equal(0, vm.SelectedTabIndex);
+
+        // Clicking Left mouse button does not suppress normal Left clicks by default for safety
+        await vm.SelectMouseButtonCommand.ExecuteAsync(MouseTriggerButton.Left);
+        Assert.Equal(1, vm.SelectedTabIndex);
+        Assert.Equal(MouseTriggerButton.Left, vm.SelectedMacro!.TriggerButton);
+        Assert.False(vm.SelectedMacro.SuppressTriggerButton);
+
+        // Clicking XButton1 again selects the existing XButton1 macro instead of creating a duplicate
+        int countBefore = vm.Macros.Count;
+        await vm.SelectMouseButtonCommand.ExecuteAsync(MouseTriggerButton.XButton1);
+        Assert.Equal(countBefore, vm.Macros.Count);
+        Assert.Equal(MouseTriggerButton.XButton1, vm.SelectedMacro.TriggerButton);
     }
 }

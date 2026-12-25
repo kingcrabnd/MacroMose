@@ -82,34 +82,5 @@ public sealed class JsonMacroRepository : IMacroRepository
         return Task.CompletedTask;
     }
 
-    public Task ExportAsync(Macro macro, string filePath, CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(macro);
-        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-
-        return AtomicJsonFile.WriteAsync(filePath, macro, cancellationToken);
-    }
-
-    public async Task<Macro> ImportAsync(string filePath, CancellationToken cancellationToken = default)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(filePath);
-
-        Macro macro = await AtomicJsonFile.ReadAsync<Macro>(filePath, cancellationToken).ConfigureAwait(false)
-            ?? throw new InvalidDataException("File JSON không chứa dữ liệu macro hợp lệ.");
-
-        macro.Steps ??= [];
-        macro.Name = string.IsNullOrWhiteSpace(macro.Name)
-            ? Path.GetFileNameWithoutExtension(filePath)
-            : macro.Name;
-
-        if (macro.Id == Guid.Empty || File.Exists(GetMacroFilePath(macro.Id)))
-        {
-            macro.Id = Guid.NewGuid();
-        }
-
-        macro.UpdatedAt = DateTimeOffset.UtcNow;
-        return macro;
-    }
-
     private string GetMacroFilePath(Guid id) => Path.Combine(_macrosDirectory, $"{id:N}.json");
 }
