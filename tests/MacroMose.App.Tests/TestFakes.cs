@@ -125,22 +125,20 @@ internal sealed class FakeHotkeyManager : IHotkeyManager
 
     public void Unregister(int id) => Registered.Remove(id);
 
-    public void UnregisterAll() => Registered.Clear();
-
-    public void Dispose() => UnregisterAll();
+    public void Dispose() => Registered.Clear();
 }
 
 internal sealed class FakeDialogService : IDialogService
 {
     public bool ConfirmResult { get; set; } = true;
 
-    public List<string> Errors { get; } = [];
-
     public List<string> Warnings { get; } = [];
 
     public void ShowWarning(string title, string message) => Warnings.Add(message);
 
-    public void ShowError(string title, string message) => Errors.Add(message);
+    public void ShowError(string title, string message)
+    {
+    }
 
     public bool Confirm(string title, string message) => ConfirmResult;
 }
@@ -190,17 +188,7 @@ internal sealed class FakeCrosshairOverlayService : ICrosshairOverlayService
 {
     public CrosshairSettings? LastApplied { get; private set; }
 
-    public int ApplyCalls { get; private set; }
-
-    public int HideCalls { get; private set; }
-
-    public void Apply(CrosshairSettings settings)
-    {
-        ApplyCalls++;
-        LastApplied = settings.Clone();
-    }
-
-    public void Hide() => HideCalls++;
+    public void Apply(CrosshairSettings settings) => LastApplied = settings.Clone();
 
     public void Dispose()
     {
