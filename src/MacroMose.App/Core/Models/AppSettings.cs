@@ -18,4 +18,6 @@ public sealed class AppSettings
     public bool AutoSave { get; set; } = true;
 
     public bool StartListeningOnLaunch { get; set; }
+
+    public CrosshairSettings Crosshair { get; set; } = new();
 }

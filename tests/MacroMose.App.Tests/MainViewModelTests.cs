@@ -30,6 +30,7 @@ public sealed class MainViewModelTests
             new InMemorySettingsStore(),
             dialogs ?? new FakeDialogService(),
             new FakeAppInfoService(),
+            new CrosshairViewModel(new FakeCrosshairOverlayService()),
             NullLogger<MainViewModel>.Instance,
             dispatchToUi: action => action());
     }

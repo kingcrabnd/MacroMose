@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using MacroMose.App.Core.Models;
+using MacroMose.App.Services;
 using MacroMose.App.ViewModels;
 
 namespace MacroMose.App.Views;
@@ -8,14 +10,77 @@ namespace MacroMose.App.Views;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
+    private readonly SystemTrayService _trayService;
+    private bool _allowClose;
 
-    public MainWindow(MainViewModel viewModel)
+    public MainWindow(MainViewModel viewModel, SystemTrayService trayService)
     {
         InitializeComponent();
         _viewModel = viewModel;
+        _trayService = trayService;
         DataContext = viewModel;
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
-        Closed += (_, _) => _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        _viewModel.Crosshair.PreviewChanged += OnCrosshairPreviewChanged;
+        Closed += (_, _) =>
+        {
+            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+            _viewModel.Crosshair.PreviewChanged -= OnCrosshairPreviewChanged;
+        };
+    }
+
+    public void AllowClose() => _allowClose = true;
+
+    public void RestoreFromTray()
+    {
+        ShowInTaskbar = true;
+        if (!IsVisible)
+        {
+            Show();
+        }
+
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = WindowState.Normal;
+        }
+
+        Activate();
+        Topmost = true;
+        Topmost = false;
+        Focus();
+    }
+
+    protected override void OnClosing(CancelEventArgs e)
+    {
+        if (!_allowClose)
+        {
+            e.Cancel = true;
+            ShowInTaskbar = false;
+            Hide();
+            _trayService.ShowMinimizedHintOnce();
+            return;
+        }
+
+        base.OnClosing(e);
+    }
+
+    private void OnCrosshairPreviewChanged(object? sender, EventArgs e) => RedrawCrosshairPreview();
+
+    private void CrosshairPreviewCanvas_Loaded(object sender, RoutedEventArgs e) => RedrawCrosshairPreview();
+
+    private void CrosshairPreviewCanvas_SizeChanged(object sender, SizeChangedEventArgs e) => RedrawCrosshairPreview();
+
+    private void RedrawCrosshairPreview()
+    {
+        if (CrosshairPreviewCanvas is null)
+        {
+            return;
+        }
+
+        CrosshairRenderer.Draw(
+            CrosshairPreviewCanvas,
+            _viewModel.Crosshair.Shape,
+            _viewModel.Crosshair.Size,
+            _viewModel.Crosshair.ColorHex);
     }
 
     private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)

@@ -9,6 +9,7 @@
   <conv:MacroActionTypeDisplayConverter x:Key="ActionDisplayConverter" />
   <conv:TriggerButtonDisplayConverter x:Key="TriggerDisplayConverter" />
   <conv:ActivationModeDisplayConverter x:Key="ActivationModeDisplayConverter" />
+  <conv:CrosshairShapeDisplayConverter x:Key="CrosshairShapeDisplayConverter" />
 
   <!-- Base Rounded Button -->
   <Style x:Key="BaseRoundedButtonStyle" TargetType="Button">

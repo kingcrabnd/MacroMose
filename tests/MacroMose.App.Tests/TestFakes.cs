@@ -185,3 +185,24 @@ internal sealed class InMemorySettingsStore : IAppSettingsStore
         return Task.CompletedTask;
     }
 }
+
+internal sealed class FakeCrosshairOverlayService : ICrosshairOverlayService
+{
+    public CrosshairSettings? LastApplied { get; private set; }
+
+    public int ApplyCalls { get; private set; }
+
+    public int HideCalls { get; private set; }
+
+    public void Apply(CrosshairSettings settings)
+    {
+        ApplyCalls++;
+        LastApplied = settings.Clone();
+    }
+
+    public void Hide() => HideCalls++;
+
+    public void Dispose()
+    {
+    }
+}

@@ -66,6 +66,8 @@ public sealed partial class MainViewModel : ObservableObject
     public MouseButtonSlotViewModel XButton1Slot { get; } =
         new(MouseTriggerButton.XButton1, "Nút hông 4 (Back)", "Nút ngón cái phía dưới");
 
+    public CrosshairViewModel Crosshair { get; }
+
     public string AppTitle => _appInfoService.AppName;
 
     public string VersionText => $"v{_appInfoService.Version}";
@@ -200,6 +202,7 @@ public sealed partial class MainViewModel : ObservableObject
         IAppSettingsStore settingsStore,
         IDialogService dialogService,
         IAppInfoService appInfoService,
+        CrosshairViewModel crosshair,
         ILogger<MainViewModel> logger,
         Action<Action>? dispatchToUi = null)
     {
@@ -211,6 +214,7 @@ public sealed partial class MainViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(settingsStore);
         ArgumentNullException.ThrowIfNull(dialogService);
         ArgumentNullException.ThrowIfNull(appInfoService);
+        ArgumentNullException.ThrowIfNull(crosshair);
         ArgumentNullException.ThrowIfNull(logger);
 
         _recorder = recorder;
@@ -221,6 +225,7 @@ public sealed partial class MainViewModel : ObservableObject
         _settingsStore = settingsStore;
         _dialogService = dialogService;
         _appInfoService = appInfoService;
+        Crosshair = crosshair;
         _logger = logger;
         _dispatchToUi = dispatchToUi ?? DefaultDispatch;
 
@@ -805,6 +810,7 @@ public sealed partial class MainViewModel : ObservableObject
         _settings.MinimumMoveIntervalMs = Math.Max(0, MinimumMoveIntervalMs);
         _settings.AutoSave = AutoSave;
         _settings.StartListeningOnLaunch = StartListeningOnLaunch;
+        _settings.Crosshair = Crosshair.ToSettings();
 
         try
         {
@@ -1029,6 +1035,7 @@ public sealed partial class MainViewModel : ObservableObject
         RecordHotkeyText = _settings.RecordHotkey.ToDisplayString();
         PlayHotkeyText = _settings.PlayHotkey.ToDisplayString();
         EmergencyStopHotkeyText = _settings.EmergencyStopHotkey.ToDisplayString();
+        Crosshair.LoadFrom(_settings.Crosshair ?? new CrosshairSettings());
     }
 
     private void RegisterPersistentHotkeys()

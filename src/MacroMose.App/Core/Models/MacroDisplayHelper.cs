@@ -44,6 +44,16 @@ public static class MacroDisplayHelper
         _ => action.ToString()
     };
 
+    public static string GetCrosshairShapeLabel(CrosshairShape shape) => shape switch
+    {
+        CrosshairShape.Dot => "●  Chấm tròn",
+        CrosshairShape.Plus => "+  Dấu cộng",
+        CrosshairShape.Circle => "○  Vòng tròn",
+        CrosshairShape.CircleCenter => "⊙  Vòng tròn có tâm",
+        CrosshairShape.Cross => "×  Chữ X",
+        _ => shape.ToString()
+    };
+
     public static string FormatVirtualKey(int vk) => vk switch
     {
         0 => "-",
