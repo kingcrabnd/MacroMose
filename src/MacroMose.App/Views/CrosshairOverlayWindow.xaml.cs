@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Interop;
+using System.Windows.Media;
 using MacroMose.App.Core.Models;
 using MacroMose.App.Interop;
 using MacroMose.App.Services;
@@ -45,12 +46,24 @@ public partial class CrosshairOverlayWindow : Window
         _ = NativeMethods.SetWindowLong(hwnd, NativeMethods.GWL_EXSTYLE, exStyle);
     }
 
-    private void Redraw() =>
+    private void Redraw()
+    {
+        // Convert physical pixel offsets into WPF DIPs so (OffsetX, OffsetY) matches macro X/Y 1-to-1 at any DPI scale.
+        double scaleX = 1.0;
+        double scaleY = 1.0;
+        if (PresentationSource.FromVisual(this)?.CompositionTarget is { } target)
+        {
+            Matrix m = target.TransformFromDevice;
+            scaleX = m.M11;
+            scaleY = m.M22;
+        }
+
         CrosshairRenderer.Draw(
             DrawingCanvas,
             _current.Shape,
             _current.Size,
             _current.ColorHex,
-            _current.OffsetX,
-            _current.OffsetY);
+            _current.OffsetX * scaleX,
+            _current.OffsetY * scaleY);
+    }
 }

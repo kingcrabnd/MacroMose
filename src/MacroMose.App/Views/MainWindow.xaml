@@ -57,12 +57,15 @@
           </StackPanel>
         </StackPanel>
 
-        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-          <!-- Quick Crosshair Toggle -->
+        <UniformGrid Grid.Column="2" Columns="2" VerticalAlignment="Center">
+          <!-- Identical-size & unified-style Crosshair Toggle -->
           <Button Content="{Binding Crosshair.ToggleButtonText}"
                   Command="{Binding Crosshair.ToggleEnabledCommand}"
-                  Padding="14,8"
-                  Margin="0,0,8,0">
+                  Width="162"
+                  Height="34"
+                  Padding="12,0"
+                  Margin="0,0,8,0"
+                  ToolTip="Bật / Tắt lớp phủ tâm ngắm trên màn hình">
             <Button.Style>
               <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
                 <Setter Property="FontWeight" Value="SemiBold" />
@@ -70,34 +73,68 @@
                   <DataTrigger Binding="{Binding Crosshair.IsEnabled}" Value="True">
                     <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
                     <Setter Property="Foreground" Value="White" />
-                    <Setter Property="BorderThickness" Value="0" />
+                    <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
                   </DataTrigger>
+                  <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                      <Condition Binding="{Binding Crosshair.IsEnabled}" Value="True" />
+                      <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="#15803D" />
+                    <Setter Property="BorderBrush" Value="#15803D" />
+                  </MultiDataTrigger>
                 </Style.Triggers>
               </Style>
             </Button.Style>
           </Button>
 
-          <!-- Unified Macro Status & Toggle Button -->
+          <!-- Identical-size & unified-style Macro Toggle -->
           <Button Content="{Binding MainStatusButtonText}"
                   Command="{Binding PrimaryStatusActionCommand}"
-                  Padding="16,8">
+                  Width="162"
+                  Height="34"
+                  Padding="12,0"
+                  ToolTip="Bật / Tắt lắng nghe macro nút chuột (bấm để dừng khi đang ghi/chạy)">
             <Button.Style>
-              <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+              <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                <Setter Property="FontWeight" Value="SemiBold" />
                 <Style.Triggers>
                   <DataTrigger Binding="{Binding IsListening}" Value="True">
                     <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="BorderBrush" Value="{StaticResource SuccessBrush}" />
                   </DataTrigger>
+                  <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                      <Condition Binding="{Binding IsListening}" Value="True" />
+                      <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="#15803D" />
+                    <Setter Property="BorderBrush" Value="#15803D" />
+                  </MultiDataTrigger>
                   <DataTrigger Binding="{Binding IsRecording}" Value="True">
                     <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
                   </DataTrigger>
                   <DataTrigger Binding="{Binding IsPlaying}" Value="True">
                     <Setter Property="Background" Value="{StaticResource DangerBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="BorderBrush" Value="{StaticResource DangerBrush}" />
                   </DataTrigger>
+                  <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                      <Condition Binding="{Binding IsBusy}" Value="True" />
+                      <Condition Binding="{Binding IsMouseOver, RelativeSource={RelativeSource Self}}" Value="True" />
+                    </MultiDataTrigger.Conditions>
+                    <Setter Property="Background" Value="{StaticResource DangerHoverBrush}" />
+                    <Setter Property="BorderBrush" Value="{StaticResource DangerHoverBrush}" />
+                  </MultiDataTrigger>
                 </Style.Triggers>
               </Style>
             </Button.Style>
           </Button>
-        </StackPanel>
+        </UniformGrid>
       </Grid>
     </Border>
 
@@ -906,15 +943,22 @@
                     </StackPanel>
                   </DockPanel>
 
-                  <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-                    <Button Content="+ Phím" Command="{Binding AddKeyComboCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả phím" />
-                    <Button Content="+ Click chuột" Command="{Binding AddMouseClickCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả chuột trái" />
-                    <Button Content="+ Bước đơn" Command="{Binding AddStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
-                    <Button Content="Xoá" Command="{Binding DeleteStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
-                    <Button Content="▲" Command="{Binding MoveStepUpCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0" ToolTip="Di chuyển lên" />
-                    <Button Content="▼" Command="{Binding MoveStepDownCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Di chuyển xuống" />
-                    <Button Content="Xoá hết" Command="{Binding ClearStepsCommand}" Style="{StaticResource CompactButtonStyle}" />
-                  </StackPanel>
+                  <DockPanel Grid.Row="1" Margin="0,0,0,10">
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="(0, 0) = giữa màn hình • Trống = giữ nguyên vị trí chuột"
+                               FontSize="11.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal">
+                      <Button Content="+ Phím" Command="{Binding AddKeyComboCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả phím" />
+                      <Button Content="+ Click chuột" Command="{Binding AddMouseClickCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả chuột trái tại (0, 0)" />
+                      <Button Content="+ Bước đơn" Command="{Binding AddStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
+                      <Button Content="Xoá" Command="{Binding DeleteStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
+                      <Button Content="▲" Command="{Binding MoveStepUpCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0" ToolTip="Di chuyển lên" />
+                      <Button Content="▼" Command="{Binding MoveStepDownCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Di chuyển xuống" />
+                      <Button Content="Xoá hết" Command="{Binding ClearStepsCommand}" Style="{StaticResource CompactButtonStyle}" />
+                    </StackPanel>
+                  </DockPanel>
 
                   <Border Grid.Row="2"
                           BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -983,8 +1027,8 @@
                           </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <DataGridTextColumn Header="X" Binding="{Binding X, UpdateSourceTrigger=LostFocus}" Width="70" />
-                        <DataGridTextColumn Header="Y" Binding="{Binding Y, UpdateSourceTrigger=LostFocus}" Width="70" />
+                        <DataGridTextColumn Header="X (px)" Binding="{Binding X, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" Width="76" />
+                        <DataGridTextColumn Header="Y (px)" Binding="{Binding Y, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" Width="76" />
                         <DataGridTextColumn Header="Cuộn" Binding="{Binding WheelDelta, UpdateSourceTrigger=LostFocus}" Width="70" />
                         <DataGridTextColumn Header="Chờ trước (ms)" Binding="{Binding DelayBeforeMs, UpdateSourceTrigger=LostFocus}" Width="*" />
                       </DataGrid.Columns>

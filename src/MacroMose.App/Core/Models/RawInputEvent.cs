@@ -2,12 +2,12 @@ namespace MacroMose.App.Core.Models;
 
 /// <summary>
 /// Raw mouse or keyboard event captured inside a low-level hook callback.
-/// Designed as a readonly value type to avoid heap allocations in hook callbacks.
+/// Mouse X/Y are pixel offsets relative to the primary screen center where (0, 0) is center.
 /// </summary>
 public readonly record struct RawInputEvent(
     MacroActionType ActionType,
-    int X,
-    int Y,
+    int? X,
+    int? Y,
     int WheelDelta,
     int VirtualKey,
     long TimestampTicks);

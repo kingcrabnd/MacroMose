@@ -64,6 +64,8 @@ internal static class NativeMethods
     public const uint MAPVK_VK_TO_VSC = 0;
     public const uint MOD_NOREPEAT = 0x4000;
 
+    public const int SM_CXSCREEN = 0;
+    public const int SM_CYSCREEN = 1;
     public const int SM_XVIRTUALSCREEN = 76;
     public const int SM_YVIRTUALSCREEN = 77;
     public const int SM_CXVIRTUALSCREEN = 78;

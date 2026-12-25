@@ -121,10 +121,12 @@ public sealed class LowLevelMouseHook : IMouseHook
                         ? unchecked((short)highWord)
                         : 0;
 
+                    (int offsetX, int offsetY) = ScreenCoordinateHelper.ToCenterRelative(data.Pt.X, data.Pt.Y);
+
                     var rawEvent = new RawInputEvent(
                         action.Value,
-                        data.Pt.X,
-                        data.Pt.Y,
+                        offsetX,
+                        offsetY,
                         wheelDelta,
                         VirtualKey: 0,
                         Stopwatch.GetTimestamp());

@@ -14,6 +14,8 @@ public sealed class SendInputSimulator : IInputSimulator
 
     public void MoveTo(int x, int y)
     {
+        (int screenX, int screenY) = ScreenCoordinateHelper.ToScreenAbsolute(x, y);
+
         int left = NativeMethods.GetSystemMetrics(NativeMethods.SM_XVIRTUALSCREEN);
         int top = NativeMethods.GetSystemMetrics(NativeMethods.SM_YVIRTUALSCREEN);
         int width = NativeMethods.GetSystemMetrics(NativeMethods.SM_CXVIRTUALSCREEN);
@@ -21,11 +23,11 @@ public sealed class SendInputSimulator : IInputSimulator
 
         int normalizedX = width <= 1
             ? 0
-            : Math.Clamp((int)Math.Round((x - left) * 65535.0 / (width - 1)), 0, 65535);
+            : Math.Clamp((int)Math.Round((screenX - left) * 65535.0 / (width - 1)), 0, 65535);
 
         int normalizedY = height <= 1
             ? 0
-            : Math.Clamp((int)Math.Round((y - top) * 65535.0 / (height - 1)), 0, 65535);
+            : Math.Clamp((int)Math.Round((screenY - top) * 65535.0 / (height - 1)), 0, 65535);
 
         SendMouseInput(
             normalizedX,
