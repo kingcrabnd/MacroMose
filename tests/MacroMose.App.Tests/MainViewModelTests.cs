@@ -145,4 +145,21 @@ public sealed class MainViewModelTests
         Assert.False(vm.IsListening);
         Assert.Contains("Tạm dừng", vm.MainStatusButtonText);
     }
+
+    [Fact]
+    public async Task SaveMacroCommand_ShowsSaveConfirmationFeedback()
+    {
+        MainViewModel vm = CreateViewModel();
+        await vm.InitializeAsync();
+        await vm.CreateMacroCommand.ExecuteAsync(null);
+
+        Assert.False(vm.IsSaveConfirmed);
+        Assert.Equal("Lưu macro", vm.SaveButtonText);
+
+        await vm.SaveMacroCommand.ExecuteAsync(null);
+
+        Assert.True(vm.IsSaveConfirmed);
+        Assert.Equal("✓ Đã lưu", vm.SaveButtonText);
+        Assert.Contains("Đã lưu", vm.SaveFeedbackText);
+    }
 }

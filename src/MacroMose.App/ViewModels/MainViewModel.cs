@@ -39,12 +39,11 @@ public sealed partial class MainViewModel : ObservableObject
     private AppSettings _settings = new();
     private bool _isInitializing;
     private bool _suppressAutoSave;
+    private int _saveFeedbackVersion;
     private List<MacroStep>? _stepsBackupBeforeRecord;
     private bool _createdMacroForCurrentRecord;
 
     public ObservableCollection<MacroItemViewModel> Macros { get; } = [];
-
-    public IReadOnlyList<double> SpeedPresets { get; } = [0.5, 1.0, 1.5, 2.0, 3.0, 5.0];
 
     public IReadOnlyList<MacroActionType> ActionTypes { get; } = Enum.GetValues<MacroActionType>();
 
@@ -144,6 +143,15 @@ public sealed partial class MainViewModel : ObservableObject
 
     [ObservableProperty]
     private MacroStepViewModel? _capturingStepKey;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SaveButtonText))]
+    private bool _isSaveConfirmed;
+
+    [ObservableProperty]
+    private string _saveFeedbackText = string.Empty;
+
+    public string SaveButtonText => IsSaveConfirmed ? "✓ Đã lưu" : "Lưu macro";
 
     public bool IsIdle => ExecutionState == MacroExecutionState.Idle;
 
@@ -554,7 +562,10 @@ public sealed partial class MainViewModel : ObservableObject
 
         WarnIfDangerousTrigger(SelectedMacro);
         SyncTriggerBindings();
-        await SaveMacroCoreAsync(SelectedMacro);
+        if (await SaveMacroCoreAsync(SelectedMacro))
+        {
+            _ = ShowSaveConfirmationAsync();
+        }
     }
 
     [RelayCommand(CanExecute = nameof(IsIdle))]
@@ -927,7 +938,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
     }
 
-    private async Task SaveMacroCoreAsync(MacroItemViewModel item)
+    private async Task<bool> SaveMacroCoreAsync(MacroItemViewModel item)
     {
         try
         {
@@ -935,12 +946,35 @@ public sealed partial class MainViewModel : ObservableObject
             await _macroRepository.SaveAsync(model);
             item.UpdatedAt = model.UpdatedAt;
             StatusText = $"Đã lưu \"{item.Name}\" ({item.Steps.Count} bước).";
+            return true;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Không thể lưu macro {MacroId}.", item.Id);
             _dialogService.ShowError("Lỗi lưu macro", ex.Message);
+            return false;
         }
+    }
+
+    private async Task ShowSaveConfirmationAsync()
+    {
+        int version = ++_saveFeedbackVersion;
+        IsSaveConfirmed = true;
+        SaveFeedbackText = $"✓ Đã lưu lúc {DateTime.Now:HH:mm:ss}";
+
+        await Task.Delay(2500);
+        if (_saveFeedbackVersion == version)
+        {
+            IsSaveConfirmed = false;
+            SaveFeedbackText = string.Empty;
+        }
+    }
+
+    partial void OnSelectedMacroChanged(MacroItemViewModel? value)
+    {
+        _saveFeedbackVersion++;
+        IsSaveConfirmed = false;
+        SaveFeedbackText = string.Empty;
     }
 
     private void ApplySettingsToUi()

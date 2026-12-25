@@ -261,33 +261,32 @@
                 <RowDefinition Height="*" />
               </Grid.RowDefinitions>
 
-              <!-- Trigger & Metadata Card (G HUB style) -->
-              <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Margin="0,0,0,10">
+              <!-- Trigger & Metadata Card (compact 2-row layout with bottom-right Save footer) -->
+              <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="16,14" Margin="0,0,0,10">
                 <StackPanel>
-                  <Grid Margin="0,0,0,10">
+                  <!-- Row 1: Primary fields (compact fixed widths for short dropdowns) -->
+                  <Grid>
                     <Grid.ColumnDefinitions>
-                      <ColumnDefinition Width="2*" />
+                      <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="12" />
-                      <ColumnDefinition Width="175" />
+                      <ColumnDefinition Width="180" />
                       <ColumnDefinition Width="12" />
                       <ColumnDefinition Width="165" />
-                      <ColumnDefinition Width="12" />
-                      <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
                       <TextBlock Text="Tên macro" Style="{StaticResource FieldLabelStyle}" />
                       <TextBox Text="{Binding SelectedMacro.Name, UpdateSourceTrigger=PropertyChanged}"
-                               Style="{StaticResource ModernTextBoxStyle}"
+                               Height="34"
                                IsEnabled="{Binding IsIdle}" />
                     </StackPanel>
 
                     <StackPanel Grid.Column="2">
-                      <TextBlock Text="Nút kích hoạt (chuột)" Style="{StaticResource FieldLabelStyle}" />
+                      <TextBlock Text="Nút chuột kích hoạt" Style="{StaticResource FieldLabelStyle}" />
                       <ComboBox ItemsSource="{Binding TriggerButtons}"
                                 SelectedItem="{Binding SelectedMacro.TriggerButton}"
-                                Padding="6,5"
-                                FontSize="13"
+                                Height="34"
+                                Padding="10,4"
                                 IsEnabled="{Binding IsIdle}">
                         <ComboBox.ItemTemplate>
                           <DataTemplate>
@@ -301,8 +300,8 @@
                       <TextBlock Text="Chế độ kích hoạt" Style="{StaticResource FieldLabelStyle}" />
                       <ComboBox ItemsSource="{Binding ActivationModes}"
                                 SelectedItem="{Binding SelectedMacro.ActivationMode}"
-                                Padding="6,5"
-                                FontSize="13"
+                                Height="34"
+                                Padding="10,4"
                                 IsEnabled="{Binding IsIdle}">
                         <ComboBox.ItemTemplate>
                           <DataTemplate>
@@ -311,46 +310,79 @@
                         </ComboBox.ItemTemplate>
                       </ComboBox>
                     </StackPanel>
-
-                    <Button Grid.Column="6"
-                            Content="Lưu macro"
-                            Command="{Binding SaveMacroCommand}"
-                            Style="{StaticResource PrimaryButtonStyle}"
-                            VerticalAlignment="Bottom" />
                   </Grid>
 
-                  <DockPanel>
-                    <CheckBox Content="Chặn nút chuột gốc (ví dụ chặn Back/Forward khi bấm nút hông)"
-                              IsChecked="{Binding SelectedMacro.SuppressTriggerButton}"
-                              IsEnabled="{Binding IsIdle}"
+                  <!-- Divider -->
+                  <Border BorderBrush="{StaticResource BorderSubtleBrush}"
+                          BorderThickness="0,1,0,0"
+                          Margin="0,12,0,10" />
+
+                  <!-- Row 2: Compact options on the left + Save confirmation & button at bottom-right -->
+                  <DockPanel LastChildFill="True">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Border Background="#DCFCE7"
+                              BorderBrush="#86EFAC"
+                              BorderThickness="1"
+                              CornerRadius="8"
+                              Padding="10,4"
+                              Margin="0,0,8,0"
                               VerticalAlignment="Center"
-                              FontSize="12"
-                              Margin="0,0,18,0" />
+                              Visibility="{Binding IsSaveConfirmed, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock Text="{Binding SaveFeedbackText}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="#15803D"
+                                   VerticalAlignment="Center" />
+                      </Border>
 
-                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                      <TextBlock Text="Tốc độ (x):" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0" />
-                      <ComboBox IsEditable="True"
-                                ItemsSource="{Binding SpeedPresets}"
-                                Text="{Binding SelectedMacro.PlaybackSpeed, UpdateSourceTrigger=LostFocus}"
-                                Width="70"
-                                Padding="5,3"
-                                FontSize="12"
-                                IsEnabled="{Binding IsIdle}"
-                                Margin="0,0,14,0" />
+                      <Button Content="{Binding SaveButtonText}"
+                              Command="{Binding SaveMacroCommand}"
+                              Height="34"
+                              Padding="16,0">
+                        <Button.Style>
+                          <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding IsSaveConfirmed}" Value="True">
+                                <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </Button.Style>
+                      </Button>
+                    </StackPanel>
 
-                      <TextBlock Text="Số lần (chạy thử):" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,6,0" />
-                      <TextBox Text="{Binding SelectedMacro.RepeatCount, UpdateSourceTrigger=LostFocus}"
-                               Style="{StaticResource ModernTextBoxStyle}"
-                               Width="54"
-                               Padding="5,3"
-                               FontSize="12"
-                               IsEnabled="{Binding SelectedMacro.IsInfiniteRepeat, Converter={StaticResource InverseBooleanConverter}}"
-                               Margin="0,0,8,0" />
-                      <CheckBox Content="Lặp vô hạn"
-                                IsChecked="{Binding SelectedMacro.IsInfiniteRepeat}"
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                      <CheckBox Content="Chặn nút chuột gốc"
+                                IsChecked="{Binding SelectedMacro.SuppressTriggerButton}"
                                 IsEnabled="{Binding IsIdle}"
                                 VerticalAlignment="Center"
-                                FontSize="12" />
+                                ToolTip="Chặn sự kiện mặc định của nút chuột (ví dụ chặn Back/Forward trình duyệt khi bấm nút hông)" />
+
+                      <Border Width="1"
+                              Height="18"
+                              Background="{StaticResource BorderSubtleBrush}"
+                              Margin="14,0"
+                              VerticalAlignment="Center" />
+
+                      <TextBlock Text="Lặp thử:"
+                                 FontSize="12"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextSecondaryBrush}"
+                                 VerticalAlignment="Center"
+                                 Margin="0,0,6,0" />
+
+                      <TextBox Text="{Binding SelectedMacro.RepeatCount, UpdateSourceTrigger=LostFocus}"
+                               Width="52"
+                               Height="30"
+                               Padding="6,3"
+                               HorizontalContentAlignment="Center"
+                               IsEnabled="{Binding SelectedMacro.IsInfiniteRepeat, Converter={StaticResource InverseBooleanConverter}}"
+                               Margin="0,0,10,0" />
+
+                      <CheckBox Content="Vô hạn"
+                                IsChecked="{Binding SelectedMacro.IsInfiniteRepeat}"
+                                IsEnabled="{Binding IsIdle}"
+                                VerticalAlignment="Center" />
                     </StackPanel>
                   </DockPanel>
                 </StackPanel>

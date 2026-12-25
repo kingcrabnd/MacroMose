@@ -51,7 +51,7 @@ public sealed partial class MacroItemViewModel : ObservableObject
         ? "Chưa gán nút chuột"
         : $"{MacroDisplayHelper.GetTriggerLabel(TriggerButton)} • {MacroDisplayHelper.GetActivationModeLabel(ActivationMode)}";
 
-    public string SummaryText => $"{Steps.Count} bước • {PlaybackSpeed:0.##}x";
+    public string SummaryText => $"{Steps.Count} bước";
 
     public MacroItemViewModel(Macro model, Action<MacroItemViewModel>? onBindingChanged = null)
     {
