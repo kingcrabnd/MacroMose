@@ -187,10 +187,10 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string MainStatusButtonText => ExecutionState switch
     {
-        MacroExecutionState.Recording => "● Đang ghi thao tác — Dừng ghi",
-        MacroExecutionState.Playing => "▶ Đang chạy macro — Dừng chạy",
-        _ when IsListening => "● Đang hoạt động — Tắt chương trình",
-        _ => "○ Tạm dừng — Bật chương trình"
+        MacroExecutionState.Recording => "● Đang ghi — Dừng",
+        MacroExecutionState.Playing => "▶ Đang chạy — Dừng",
+        _ when IsListening => "● Bật / Tắt macro (Bật)",
+        _ => "○ Bật / Tắt macro"
     };
 
     public MainViewModel(
@@ -257,7 +257,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (Macros.Count > 0)
             {
                 SelectedMacro = Macros[0];
-                StatusText = $"Đã tải {Macros.Count} macro. Chọn nút trên hình chuột để thiết lập hoặc bấm \"Bật chương trình\".";
+                StatusText = $"Đã tải {Macros.Count} macro. Chọn nút trên hình chuột để thiết lập hoặc bấm \"Bật / Tắt macro\".";
             }
             else
             {

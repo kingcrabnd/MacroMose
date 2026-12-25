@@ -136,15 +136,15 @@ public sealed class MainViewModelTests
         await vm.InitializeAsync();
 
         Assert.False(vm.IsListening);
-        Assert.Contains("Tạm dừng", vm.MainStatusButtonText);
+        Assert.Equal("○ Bật / Tắt macro", vm.MainStatusButtonText);
 
         await vm.PrimaryStatusActionCommand.ExecuteAsync(null);
         Assert.True(vm.IsListening);
-        Assert.Contains("Đang hoạt động", vm.MainStatusButtonText);
+        Assert.Contains("(Bật)", vm.MainStatusButtonText);
 
         await vm.PrimaryStatusActionCommand.ExecuteAsync(null);
         Assert.False(vm.IsListening);
-        Assert.Contains("Tạm dừng", vm.MainStatusButtonText);
+        Assert.Equal("○ Bật / Tắt macro", vm.MainStatusButtonText);
     }
 
     [Fact]

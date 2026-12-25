@@ -58,6 +58,26 @@
         </StackPanel>
 
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+          <!-- Quick Crosshair Toggle -->
+          <Button Content="{Binding Crosshair.ToggleButtonText}"
+                  Command="{Binding Crosshair.ToggleEnabledCommand}"
+                  Padding="14,8"
+                  Margin="0,0,8,0">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource SecondaryButtonStyle}">
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Crosshair.IsEnabled}" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="BorderThickness" Value="0" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
+
+          <!-- Unified Macro Status & Toggle Button -->
           <Button Content="{Binding MainStatusButtonText}"
                   Command="{Binding PrimaryStatusActionCommand}"
                   Padding="16,8">
@@ -990,34 +1010,16 @@
             <!-- Left Card: Enable, Preview, Shape, Size, Color -->
             <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="18,16">
               <StackPanel>
-                <DockPanel Margin="0,0,0,14">
-                  <Button DockPanel.Dock="Right"
-                          Content="{Binding Crosshair.ToggleButtonText}"
-                          Command="{Binding Crosshair.ToggleEnabledCommand}"
-                          Height="34"
-                          Padding="14,0">
-                    <Button.Style>
-                      <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
-                        <Style.Triggers>
-                          <DataTrigger Binding="{Binding Crosshair.IsEnabled}" Value="True">
-                            <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
-                          </DataTrigger>
-                        </Style.Triggers>
-                      </Style>
-                    </Button.Style>
-                  </Button>
-
-                  <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
-                    <TextBlock Text="Tâm ngắm màn hình"
-                               FontSize="15"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource TextPrimaryBrush}" />
-                    <TextBlock Text="Lớp phủ xuyên chuột, luôn nổi trên cùng"
-                               FontSize="12"
-                               Foreground="{StaticResource TextMutedBrush}"
-                               Margin="0,2,0,0" />
-                  </StackPanel>
-                </DockPanel>
+                <StackPanel Margin="0,0,0,14">
+                  <TextBlock Text="Tâm ngắm màn hình"
+                             FontSize="15"
+                             FontWeight="Bold"
+                             Foreground="{StaticResource TextPrimaryBrush}" />
+                  <TextBlock Text="Lớp phủ xuyên chuột, luôn nổi trên cùng (bật/tắt nhanh ở góc trên bên phải)"
+                             FontSize="12"
+                             Foreground="{StaticResource TextMutedBrush}"
+                             Margin="0,2,0,0" />
+                </StackPanel>
 
                 <!-- Live Preview Box -->
                 <Border Background="#0F172A"

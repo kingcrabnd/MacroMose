@@ -112,8 +112,8 @@ public sealed class SystemTrayService : IDisposable
     private void OnContextMenuOpening(object? sender, CancelEventArgs e)
     {
         _toggleProgramItem.Text = _viewModel.IsListening || _viewModel.IsBusy
-            ? "■ Tắt / Dừng chương trình"
-            : "● Bật chương trình";
+            ? "■ Tắt / Dừng macro"
+            : "● Bật macro";
 
         _toggleCrosshairItem.Text = _viewModel.Crosshair.IsEnabled
             ? "■ Tắt tâm ngắm"
