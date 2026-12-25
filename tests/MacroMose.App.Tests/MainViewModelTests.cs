@@ -136,15 +136,15 @@ public sealed class MainViewModelTests
         await vm.InitializeAsync();
 
         Assert.False(vm.IsListening);
-        Assert.Equal("○ Bật / Tắt macro", vm.MainStatusButtonText);
+        Assert.Equal("○ Macro: Tắt", vm.MainStatusButtonText);
 
         await vm.PrimaryStatusActionCommand.ExecuteAsync(null);
         Assert.True(vm.IsListening);
-        Assert.Contains("(Bật)", vm.MainStatusButtonText);
+        Assert.Equal("● Macro: Bật", vm.MainStatusButtonText);
 
         await vm.PrimaryStatusActionCommand.ExecuteAsync(null);
         Assert.False(vm.IsListening);
-        Assert.Equal("○ Bật / Tắt macro", vm.MainStatusButtonText);
+        Assert.Equal("○ Macro: Tắt", vm.MainStatusButtonText);
     }
 
     [Fact]

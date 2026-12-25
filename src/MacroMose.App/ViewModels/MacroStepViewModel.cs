@@ -14,10 +14,10 @@ public sealed partial class MacroStepViewModel : ObservableObject
     private MacroActionType _actionType;
 
     [ObservableProperty]
-    private int _x;
+    private int? _x;
 
     [ObservableProperty]
-    private int _y;
+    private int? _y;
 
     [ObservableProperty]
     private int _wheelDelta;

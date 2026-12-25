@@ -44,8 +44,8 @@ public sealed partial class CrosshairViewModel : ObservableObject
     public string SizeDisplayText => $"{Size} px";
 
     public string ToggleButtonText => IsEnabled
-        ? "● Bật / Tắt tâm ngắm (Bật)"
-        : "○ Bật / Tắt tâm ngắm";
+        ? "● Tâm ngắm: Bật"
+        : "○ Tâm ngắm: Tắt";
 
     public event EventHandler? PreviewChanged;
 

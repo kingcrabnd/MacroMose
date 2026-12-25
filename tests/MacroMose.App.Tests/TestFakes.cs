@@ -39,7 +39,7 @@ internal sealed class FakeKeyboardHook : IKeyboardHook
 
     public void EmitKey(MacroActionType actionType, int virtualKey, long timestampMs)
     {
-        InputCaptured?.Invoke(this, new RawInputEvent(actionType, 0, 0, 0, virtualKey, timestampMs));
+        InputCaptured?.Invoke(this, new RawInputEvent(actionType, null, null, 0, virtualKey, timestampMs));
     }
 
     public void Dispose() => Stop();

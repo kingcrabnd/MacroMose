@@ -214,10 +214,14 @@ public sealed class MacroPlayer : IDisposable
         switch (step.ActionType)
         {
             case MacroActionType.Move:
-                _inputSimulator.MoveTo(step.X, step.Y);
-                lastX = step.X;
-                lastY = step.Y;
+            {
+                int targetX = step.X ?? 0;
+                int targetY = step.Y ?? 0;
+                _inputSimulator.MoveTo(targetX, targetY);
+                lastX = targetX;
+                lastY = targetY;
                 break;
+            }
 
             case MacroActionType.Wheel:
                 EnsurePositionIfSpecified(step, ref lastX, ref lastY);
@@ -311,17 +315,17 @@ public sealed class MacroPlayer : IDisposable
 
     private void EnsurePositionIfSpecified(MacroStep step, ref int? lastX, ref int? lastY)
     {
-        // (0, 0) means "click at current cursor position" for combo macros edited manually.
-        if (step.X == 0 && step.Y == 0)
+        // Null X or Y means "click/scroll at current cursor position". (0, 0) is the center of the primary screen.
+        if (!step.X.HasValue || !step.Y.HasValue)
         {
             return;
         }
 
-        if (lastX != step.X || lastY != step.Y)
+        if (lastX != step.X.Value || lastY != step.Y.Value)
         {
-            _inputSimulator.MoveTo(step.X, step.Y);
-            lastX = step.X;
-            lastY = step.Y;
+            _inputSimulator.MoveTo(step.X.Value, step.Y.Value);
+            lastX = step.X.Value;
+            lastY = step.Y.Value;
         }
     }
 
