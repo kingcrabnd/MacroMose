@@ -3,25 +3,23 @@ using System.IO;
 using System.Windows;
 using System.Windows.Resources;
 using MacroMose.App.ViewModels;
+using MacroMose.App.Views;
 using Drawing = System.Drawing;
 using Forms = System.Windows.Forms;
 
 namespace MacroMose.App.Services;
 
 /// <summary>
-/// Manages the Windows System Tray icon, context menu, and minimize-to-tray behavior
+/// Manages the Windows System Tray icon and modern WPF flyout menu
 /// so MacroMose keeps running macros and crosshair cleanly in the background.
 /// </summary>
 public sealed class SystemTrayService : IDisposable
 {
     private readonly MainViewModel _viewModel;
     private readonly Forms.NotifyIcon _notifyIcon;
-    private readonly Forms.ContextMenuStrip _contextMenu;
-    private readonly Forms.ToolStripMenuItem _toggleProgramItem;
-    private readonly Forms.ToolStripMenuItem _toggleCrosshairItem;
     private readonly Drawing.Icon? _ownedIcon;
-    private readonly Drawing.Font _boldMenuFont;
 
+    private TrayMenuWindow? _trayMenu;
     private Action? _openWindowAction;
     private Action? _exitAppAction;
     private bool _balloonShownOnce;
@@ -34,38 +32,16 @@ public sealed class SystemTrayService : IDisposable
 
         _ownedIcon = LoadEmbeddedAppIcon();
 
-        _contextMenu = new Forms.ContextMenuStrip();
-        var openItem = new Forms.ToolStripMenuItem("Mở MacroMose");
-        _boldMenuFont = new Drawing.Font(openItem.Font, Drawing.FontStyle.Bold);
-        openItem.Font = _boldMenuFont;
-        openItem.Click += (_, _) => InvokeOnUi(() => _openWindowAction?.Invoke());
-
-        _toggleProgramItem = new Forms.ToolStripMenuItem("Bật chương trình");
-        _toggleProgramItem.Click += (_, _) => InvokeOnUi(() => _viewModel.PrimaryStatusActionCommand.Execute(null));
-
-        _toggleCrosshairItem = new Forms.ToolStripMenuItem("Bật tâm ngắm");
-        _toggleCrosshairItem.Click += (_, _) => InvokeOnUi(() => _viewModel.Crosshair.ToggleEnabledCommand.Execute(null));
-
-        var exitItem = new Forms.ToolStripMenuItem("Thoát hoàn toàn");
-        exitItem.Click += (_, _) => InvokeOnUi(() => _exitAppAction?.Invoke());
-
-        _contextMenu.Items.Add(openItem);
-        _contextMenu.Items.Add(new Forms.ToolStripSeparator());
-        _contextMenu.Items.Add(_toggleProgramItem);
-        _contextMenu.Items.Add(_toggleCrosshairItem);
-        _contextMenu.Items.Add(new Forms.ToolStripSeparator());
-        _contextMenu.Items.Add(exitItem);
-        _contextMenu.Opening += OnContextMenuOpening;
-
         _notifyIcon = new Forms.NotifyIcon
         {
             Icon = _ownedIcon ?? Drawing.SystemIcons.Application,
             Text = "MacroMose",
-            ContextMenuStrip = _contextMenu,
             Visible = true
         };
 
         _notifyIcon.DoubleClick += (_, _) => InvokeOnUi(() => _openWindowAction?.Invoke());
+        _notifyIcon.MouseUp += OnNotifyIconMouseUp;
+
         _viewModel.PropertyChanged += OnViewModelPropertyChanged;
         UpdateTooltip();
     }
@@ -74,6 +50,7 @@ public sealed class SystemTrayService : IDisposable
     {
         _openWindowAction = openWindow;
         _exitAppAction = exitApp;
+        _trayMenu?.AttachHandlers(openWindow, exitApp);
     }
 
     public void ShowMinimizedHintOnce()
@@ -87,7 +64,7 @@ public sealed class SystemTrayService : IDisposable
         _notifyIcon.ShowBalloonTip(
             2500,
             "MacroMose đang chạy ngầm",
-            "Nhấp đúp biểu tượng dưới khay hệ thống để mở lại, hoặc chuột phải để thoát hoàn toàn.",
+            "Nhấp đúp biểu tượng dưới khay hệ thống để mở lại, hoặc chuột phải để bật/tắt nhanh.",
             Forms.ToolTipIcon.Info);
     }
 
@@ -100,24 +77,45 @@ public sealed class SystemTrayService : IDisposable
 
         _disposed = true;
         _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
-        _contextMenu.Opening -= OnContextMenuOpening;
+        _notifyIcon.MouseUp -= OnNotifyIconMouseUp;
+
+        if (_trayMenu is not null)
+        {
+            _trayMenu.AllowClose();
+            _trayMenu.Close();
+            _trayMenu = null;
+        }
 
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
-        _contextMenu.Dispose();
-        _boldMenuFont.Dispose();
         _ownedIcon?.Dispose();
     }
 
-    private void OnContextMenuOpening(object? sender, CancelEventArgs e)
+    private void OnNotifyIconMouseUp(object? sender, Forms.MouseEventArgs e)
     {
-        _toggleProgramItem.Text = _viewModel.IsListening || _viewModel.IsBusy
-            ? "■ Tắt / Dừng macro"
-            : "● Bật macro";
+        if (e.Button != Forms.MouseButtons.Right)
+        {
+            return;
+        }
 
-        _toggleCrosshairItem.Text = _viewModel.Crosshair.IsEnabled
-            ? "■ Tắt tâm ngắm"
-            : "● Bật tâm ngắm";
+        InvokeOnUi(() =>
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            if (_trayMenu is null)
+            {
+                _trayMenu = new TrayMenuWindow(_viewModel);
+                if (_openWindowAction is not null && _exitAppAction is not null)
+                {
+                    _trayMenu.AttachHandlers(_openWindowAction, _exitAppAction);
+                }
+            }
+
+            _trayMenu.ShowAtCursor();
+        });
     }
 
     private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)

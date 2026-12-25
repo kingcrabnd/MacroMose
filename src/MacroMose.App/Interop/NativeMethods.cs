@@ -192,4 +192,8 @@ internal static class NativeMethods
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLong", SetLastError = true)]
     public static extern int SetWindowLong(nint hWnd, int nIndex, int dwNewLong);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetForegroundWindow(nint hWnd);
 }
