@@ -93,8 +93,8 @@ public sealed class LowLevelKeyboardHook : IKeyboardHook
                 {
                     var rawEvent = new RawInputEvent(
                         action.Value,
-                        X: 0,
-                        Y: 0,
+                        X: null,
+                        Y: null,
                         WheelDelta: 0,
                         VirtualKey: (int)data.VkCode,
                         Stopwatch.GetTimestamp());

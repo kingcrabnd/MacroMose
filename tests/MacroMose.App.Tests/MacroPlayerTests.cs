@@ -23,17 +23,23 @@ public sealed class MacroPlayerTests
                 new MacroStep { ActionType = MacroActionType.KeyUp, VirtualKey = 0x43, DelayBeforeMs = 40 },
                 new MacroStep { ActionType = MacroActionType.KeyUp, VirtualKey = 0xA2, DelayBeforeMs = 40 },
                 new MacroStep { ActionType = MacroActionType.LeftDown, X = 0, Y = 0, DelayBeforeMs = 60 },
-                new MacroStep { ActionType = MacroActionType.LeftUp, X = 0, Y = 0, DelayBeforeMs = 40 }
+                new MacroStep { ActionType = MacroActionType.LeftUp, X = 0, Y = 0, DelayBeforeMs = 40 },
+                new MacroStep { ActionType = MacroActionType.RightDown, X = null, Y = null, DelayBeforeMs = 20 },
+                new MacroStep { ActionType = MacroActionType.RightUp, X = null, Y = null, DelayBeforeMs = 20 }
             ]
         };
 
         await player.PlayAsync(macro);
 
         Assert.Equal(
-            ["KeyDown(162)", "KeyDown(67)", "KeyUp(67)", "KeyUp(162)", "MouseDown(Left)", "MouseUp(Left)"],
+            [
+                "KeyDown(162)", "KeyDown(67)", "KeyUp(67)", "KeyUp(162)",
+                "Move(0,0)", "MouseDown(Left)", "MouseUp(Left)",
+                "MouseDown(Right)", "MouseUp(Right)"
+            ],
             simulator.Actions);
 
-        Assert.Equal([40.0, 40.0, 40.0, 60.0, 40.0], time.WaitedMilliseconds);
+        Assert.Equal([40.0, 40.0, 40.0, 60.0, 40.0, 20.0, 20.0], time.WaitedMilliseconds);
         Assert.Empty(simulator.PressedKeys);
         Assert.Empty(simulator.PressedMouseButtons);
     }

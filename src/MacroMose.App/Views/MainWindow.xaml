@@ -943,15 +943,22 @@
                     </StackPanel>
                   </DockPanel>
 
-                  <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10">
-                    <Button Content="+ Phím" Command="{Binding AddKeyComboCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả phím" />
-                    <Button Content="+ Click chuột" Command="{Binding AddMouseClickCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả chuột trái" />
-                    <Button Content="+ Bước đơn" Command="{Binding AddStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
-                    <Button Content="Xoá" Command="{Binding DeleteStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
-                    <Button Content="▲" Command="{Binding MoveStepUpCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0" ToolTip="Di chuyển lên" />
-                    <Button Content="▼" Command="{Binding MoveStepDownCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Di chuyển xuống" />
-                    <Button Content="Xoá hết" Command="{Binding ClearStepsCommand}" Style="{StaticResource CompactButtonStyle}" />
-                  </StackPanel>
+                  <DockPanel Grid.Row="1" Margin="0,0,0,10">
+                    <TextBlock DockPanel.Dock="Right"
+                               Text="(0, 0) = giữa màn hình • Trống = giữ nguyên vị trí chuột"
+                               FontSize="11.5"
+                               Foreground="{StaticResource TextMutedBrush}"
+                               VerticalAlignment="Center" />
+                    <StackPanel Orientation="Horizontal">
+                      <Button Content="+ Phím" Command="{Binding AddKeyComboCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả phím" />
+                      <Button Content="+ Click chuột" Command="{Binding AddMouseClickCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Thêm cặp Nhấn/Nhả chuột trái tại (0, 0)" />
+                      <Button Content="+ Bước đơn" Command="{Binding AddStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
+                      <Button Content="Xoá" Command="{Binding DeleteStepCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" />
+                      <Button Content="▲" Command="{Binding MoveStepUpCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,4,0" ToolTip="Di chuyển lên" />
+                      <Button Content="▼" Command="{Binding MoveStepDownCommand}" Style="{StaticResource CompactButtonStyle}" Margin="0,0,6,0" ToolTip="Di chuyển xuống" />
+                      <Button Content="Xoá hết" Command="{Binding ClearStepsCommand}" Style="{StaticResource CompactButtonStyle}" />
+                    </StackPanel>
+                  </DockPanel>
 
                   <Border Grid.Row="2"
                           BorderBrush="{StaticResource BorderSubtleBrush}"
@@ -1020,8 +1027,8 @@
                           </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
 
-                        <DataGridTextColumn Header="X" Binding="{Binding X, UpdateSourceTrigger=LostFocus}" Width="70" />
-                        <DataGridTextColumn Header="Y" Binding="{Binding Y, UpdateSourceTrigger=LostFocus}" Width="70" />
+                        <DataGridTextColumn Header="X (px)" Binding="{Binding X, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" Width="76" />
+                        <DataGridTextColumn Header="Y (px)" Binding="{Binding Y, UpdateSourceTrigger=LostFocus, TargetNullValue=''}" Width="76" />
                         <DataGridTextColumn Header="Cuộn" Binding="{Binding WheelDelta, UpdateSourceTrigger=LostFocus}" Width="70" />
                         <DataGridTextColumn Header="Chờ trước (ms)" Binding="{Binding DelayBeforeMs, UpdateSourceTrigger=LostFocus}" Width="*" />
                       </DataGrid.Columns>

@@ -679,12 +679,16 @@ public sealed partial class MainViewModel : ObservableObject
         var down = new MacroStepViewModel(new MacroStep
         {
             ActionType = MacroActionType.LeftDown,
+            X = 0,
+            Y = 0,
             DelayBeforeMs = 30
         }, SelectedMacro.Steps.Count + 1);
 
         var up = new MacroStepViewModel(new MacroStep
         {
             ActionType = MacroActionType.LeftUp,
+            X = 0,
+            Y = 0,
             DelayBeforeMs = 40
         }, SelectedMacro.Steps.Count + 2);
 
@@ -693,7 +697,7 @@ public sealed partial class MainViewModel : ObservableObject
         SelectedMacro.ReindexSteps();
         SelectedStep = down;
         ClearStepsCommand.NotifyCanExecuteChanged();
-        StatusText = "Đã thêm cặp Nhấn/Nhả chuột trái (toạ độ 0,0 = tại vị trí chuột hiện tại).";
+        StatusText = "Đã thêm cặp Nhấn/Nhả chuột trái tại tâm màn hình (0, 0). Để trống X, Y để click tại chỗ.";
     }
 
     [RelayCommand(CanExecute = nameof(CanManipulateSelectedMacro))]
