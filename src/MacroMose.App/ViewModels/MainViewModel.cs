@@ -39,6 +39,7 @@ public sealed partial class MainViewModel : ObservableObject
     private bool _isInitializing;
     private bool _suppressAutoSave;
     private int _saveFeedbackVersion;
+    private int _settingsFeedbackVersion;
     private List<MacroStep>? _stepsBackupBeforeRecord;
     private bool _createdMacroForCurrentRecord;
 
@@ -167,6 +168,12 @@ public sealed partial class MainViewModel : ObservableObject
     private string _saveFeedbackText = string.Empty;
 
     public string SaveButtonText => IsSaveConfirmed ? "✓ Đã lưu" : "Lưu macro";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SaveSettingsButtonText))]
+    private bool _isSettingsSaved;
+
+    public string SaveSettingsButtonText => IsSettingsSaved ? "✓ Đã lưu" : "Lưu cài đặt";
 
     public bool IsIdle => ExecutionState == MacroExecutionState.Idle;
 
@@ -803,6 +810,7 @@ public sealed partial class MainViewModel : ObservableObject
         {
             await _settingsStore.SaveAsync(_settings);
             StatusText = "Đã lưu cài đặt.";
+            _ = ShowSettingsSavedConfirmationAsync();
         }
         catch (Exception ex)
         {
@@ -989,6 +997,18 @@ public sealed partial class MainViewModel : ObservableObject
         {
             IsSaveConfirmed = false;
             SaveFeedbackText = string.Empty;
+        }
+    }
+
+    private async Task ShowSettingsSavedConfirmationAsync()
+    {
+        int version = ++_settingsFeedbackVersion;
+        IsSettingsSaved = true;
+
+        await Task.Delay(2500);
+        if (_settingsFeedbackVersion == version)
+        {
+            IsSettingsSaved = false;
         }
     }
 

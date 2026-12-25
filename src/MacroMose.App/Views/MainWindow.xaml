@@ -977,129 +977,312 @@
         </Grid>
       </TabItem>
 
-      <!-- TAB 2: Hotkeys & Settings -->
+      <!-- TAB 2: Hotkeys & Settings (Balanced 2-column full-width layout) -->
       <TabItem Header="Cài đặt &amp; Phím tắt">
         <ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,10,0,0">
-          <StackPanel MaxWidth="760" HorizontalAlignment="Left">
-            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
-              <StackPanel>
-                <TextBlock Text="Phím tắt toàn cục"
-                           FontSize="15"
-                           FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimaryBrush}"
-                           Margin="0,0,0,12" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="12" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="12" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
 
-                <Grid Margin="0,0,0,10">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="230" />
-                    <ColumnDefinition Width="180" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Grid.Column="0" Text="Ghi thao tác (Bắt đầu / Dừng ghi):" VerticalAlignment="Center" FontSize="13" />
-                  <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource SurfaceAltBrush}">
-                    <TextBlock Text="{Binding RecordHotkeyText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
-                  </Border>
-                  <Button Grid.Column="2" Content="Đổi phím..." Click="ChangeRecordHotkey_Click" Style="{StaticResource CompactButtonStyle}" />
-                </Grid>
+            <!-- Left Card: Global Hotkeys -->
+            <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CardBorderStyle}" Padding="18,16">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="*" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                <Grid Margin="0,0,0,10">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="230" />
-                    <ColumnDefinition Width="180" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Grid.Column="0" Text="Chạy thử macro (Bắt đầu / Dừng):" VerticalAlignment="Center" FontSize="13" />
-                  <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource SurfaceAltBrush}">
-                    <TextBlock Text="{Binding PlayHotkeyText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
-                  </Border>
-                  <Button Grid.Column="2" Content="Đổi phím..." Click="ChangePlayHotkey_Click" Style="{StaticResource CompactButtonStyle}" />
-                </Grid>
-
-                <Grid>
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="230" />
-                    <ColumnDefinition Width="180" />
-                    <ColumnDefinition Width="Auto" />
-                  </Grid.ColumnDefinitions>
-                  <TextBlock Grid.Column="0" Text="Dừng khẩn cấp (khi đang ghi/chạy):" VerticalAlignment="Center" FontSize="13" />
-                  <Border Grid.Column="1" BorderBrush="{StaticResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="10,6" Margin="0,0,10,0" Background="{StaticResource SurfaceAltBrush}">
-                    <TextBlock Text="{Binding EmergencyStopHotkeyText}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Center" />
-                  </Border>
-                  <Button Grid.Column="2" Content="Đổi phím..." Click="ChangeEmergencyStopHotkey_Click" Style="{StaticResource CompactButtonStyle}" />
-                </Grid>
-
-                <TextBlock Text="Phím dừng khẩn cấp chỉ được chiếm quyền toàn cục khi đang Ghi hoặc Phát để không ảnh hưởng tới các ứng dụng khác lúc nghỉ."
-                           FontSize="12"
-                           Foreground="{StaticResource TextMutedBrush}"
-                           TextWrapping="Wrap"
-                           Margin="0,12,0,0" />
-              </StackPanel>
-            </Border>
-
-            <Border Style="{StaticResource CardBorderStyle}" Margin="0,0,0,12">
-              <StackPanel>
-                <TextBlock Text="Tuỳ chọn ghi &amp; lắng nghe"
-                           FontSize="15"
-                           FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimaryBrush}"
-                           Margin="0,0,0,12" />
-
-                <CheckBox Content="Ghi lại thao tác bàn phím (KeyDown / KeyUp)"
-                          IsChecked="{Binding RecordKeyboard}"
-                          FontSize="13"
-                          Margin="0,0,0,10" />
-
-                <CheckBox Content="Ghi lại di chuyển chuột (tắt để macro combo phím + click gọn hơn giống G HUB)"
-                          IsChecked="{Binding RecordMouseMoves}"
-                          FontSize="13"
-                          Margin="0,0,0,10" />
-
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                  <TextBlock Text="Khoảng cách tối thiểu giữa 2 bước di chuyển (ms):"
-                             VerticalAlignment="Center"
-                             FontSize="13"
-                             Margin="0,0,10,0" />
-                  <TextBox Text="{Binding MinimumMoveIntervalMs, UpdateSourceTrigger=PropertyChanged}"
-                           Style="{StaticResource ModernTextBoxStyle}"
-                           Width="70" />
+                <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                  <TextBlock Text="Phím tắt toàn cục"
+                             FontSize="15"
+                             FontWeight="Bold"
+                             Foreground="{StaticResource TextPrimaryBrush}" />
+                  <TextBlock Text="Bấm 'Đổi phím' rồi nhấn tổ hợp phím mới để gán."
+                             FontSize="12"
+                             Foreground="{StaticResource TextMutedBrush}"
+                             Margin="0,3,0,0" />
                 </StackPanel>
 
-                <CheckBox Content="Tự động lưu khi ghi / thay đổi nút kích hoạt"
-                          IsChecked="{Binding AutoSave}"
-                          FontSize="13"
-                          Margin="0,0,0,10" />
+                <StackPanel Grid.Row="1">
+                  <!-- Hotkey 1: Record -->
+                  <DockPanel Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Border Width="140"
+                              Height="34"
+                              BorderBrush="{StaticResource BorderBrush}"
+                              BorderThickness="1"
+                              CornerRadius="8"
+                              Background="{StaticResource SurfaceAltBrush}"
+                              Margin="0,0,8,0">
+                        <TextBlock Text="{Binding RecordHotkeyText}"
+                                   FontWeight="SemiBold"
+                                   FontSize="12.5"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                      </Border>
+                      <Button Content="Đổi phím"
+                              Click="ChangeRecordHotkey_Click"
+                              Style="{StaticResource CompactButtonStyle}"
+                              Height="34"
+                              Padding="12,0" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                      <TextBlock Text="Ghi thao tác"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextPrimaryBrush}" />
+                      <TextBlock Text="Bắt đầu hoặc dừng ghi chuỗi"
+                                 FontSize="11.5"
+                                 Foreground="{StaticResource TextMutedBrush}" />
+                    </StackPanel>
+                  </DockPanel>
 
-                <CheckBox Content="Tự động bật chế độ Lắng nghe khi mở MacroMose"
-                          IsChecked="{Binding StartListeningOnLaunch}"
-                          FontSize="13"
-                          Margin="0,0,0,14" />
+                  <Border BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,12" />
 
-                <Button Content="Lưu cài đặt"
-                        Command="{Binding SaveSettingsCommand}"
-                        Style="{StaticResource PrimaryButtonStyle}"
-                        HorizontalAlignment="Left" />
-              </StackPanel>
+                  <!-- Hotkey 2: Play / Test -->
+                  <DockPanel Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Border Width="140"
+                              Height="34"
+                              BorderBrush="{StaticResource BorderBrush}"
+                              BorderThickness="1"
+                              CornerRadius="8"
+                              Background="{StaticResource SurfaceAltBrush}"
+                              Margin="0,0,8,0">
+                        <TextBlock Text="{Binding PlayHotkeyText}"
+                                   FontWeight="SemiBold"
+                                   FontSize="12.5"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                      </Border>
+                      <Button Content="Đổi phím"
+                              Click="ChangePlayHotkey_Click"
+                              Style="{StaticResource CompactButtonStyle}"
+                              Height="34"
+                              Padding="12,0" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                      <TextBlock Text="Chạy thử macro"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextPrimaryBrush}" />
+                      <TextBlock Text="Phát thử hoặc dừng macro đang chọn"
+                                 FontSize="11.5"
+                                 Foreground="{StaticResource TextMutedBrush}" />
+                    </StackPanel>
+                  </DockPanel>
+
+                  <Border BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,12" />
+
+                  <!-- Hotkey 3: Emergency Stop -->
+                  <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                      <Border Width="140"
+                              Height="34"
+                              BorderBrush="{StaticResource BorderBrush}"
+                              BorderThickness="1"
+                              CornerRadius="8"
+                              Background="{StaticResource SurfaceAltBrush}"
+                              Margin="0,0,8,0">
+                        <TextBlock Text="{Binding EmergencyStopHotkeyText}"
+                                   FontWeight="SemiBold"
+                                   FontSize="12.5"
+                                   Foreground="{StaticResource TextPrimaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                      </Border>
+                      <Button Content="Đổi phím"
+                              Click="ChangeEmergencyStopHotkey_Click"
+                              Style="{StaticResource CompactButtonStyle}"
+                              Height="34"
+                              Padding="12,0" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                      <TextBlock Text="Dừng khẩn cấp"
+                                 FontSize="13"
+                                 FontWeight="SemiBold"
+                                 Foreground="{StaticResource TextPrimaryBrush}" />
+                      <TextBlock Text="Ngắt ngay lập tức khi đang ghi / chạy"
+                                 FontSize="11.5"
+                                 Foreground="{StaticResource TextMutedBrush}" />
+                    </StackPanel>
+                  </DockPanel>
+                </StackPanel>
+
+                <!-- Subtle info footer -->
+                <Border Grid.Row="2"
+                        Background="{StaticResource SurfaceAltBrush}"
+                        BorderBrush="{StaticResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        Padding="12,9"
+                        Margin="0,16,0,0">
+                  <TextBlock Text="Phím dừng khẩn cấp chỉ chiếm quyền toàn cục khi đang Ghi hoặc Phát để không ảnh hưởng tới các ứng dụng khác lúc nghỉ."
+                             FontSize="11.5"
+                             Foreground="{StaticResource TextSecondaryBrush}"
+                             TextWrapping="Wrap" />
+                </Border>
+              </Grid>
             </Border>
 
-            <Border Style="{StaticResource CardBorderStyle}">
-              <StackPanel>
-                <TextBlock Text="Lưu trữ &amp; An toàn"
-                           FontSize="15"
-                           FontWeight="Bold"
-                           Foreground="{StaticResource TextPrimaryBrush}"
-                           Margin="0,0,0,8" />
-                <TextBlock Text="{Binding Source={x:Static infra:AppPaths.DataRoot}, StringFormat='Thư mục dữ liệu (macros, settings, logs): {0}'}"
-                           FontSize="12"
-                           Foreground="{StaticResource TextSecondaryBrush}"
-                           TextWrapping="Wrap"
-                           Margin="0,0,0,6" />
-                <TextBlock Text="MacroMose dùng Win32 API chuẩn (WH_MOUSE_LL, WH_KEYBOARD_LL, SendInput, RegisterHotKey) cho tự động hoá văn phòng/cá nhân. Không dùng để gian lận trong trò chơi có hệ thống chống bot."
-                           FontSize="12"
-                           Foreground="{StaticResource TextMutedBrush}"
-                           TextWrapping="Wrap" />
-              </StackPanel>
+            <!-- Right Card: Recording & Startup Options -->
+            <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource CardBorderStyle}" Padding="18,16">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto" />
+                  <RowDefinition Height="*" />
+                  <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="0,0,0,14">
+                  <TextBlock Text="Tuỳ chọn ghi &amp; hoạt động"
+                             FontSize="15"
+                             FontWeight="Bold"
+                             Foreground="{StaticResource TextPrimaryBrush}" />
+                  <TextBlock Text="Cấu hình hành vi ghi thao tác và khởi động chương trình."
+                             FontSize="12"
+                             Foreground="{StaticResource TextMutedBrush}"
+                             Margin="0,3,0,0" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1">
+                  <CheckBox Content="Ghi lại thao tác bàn phím (KeyDown / KeyUp)"
+                            IsChecked="{Binding RecordKeyboard}"
+                            FontWeight="Medium"
+                            Margin="0,0,0,12" />
+
+                  <Border BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,12" />
+
+                  <DockPanel Margin="0,0,0,12">
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                      <TextBlock Text="Cách nhau:"
+                                 FontSize="12"
+                                 Foreground="{StaticResource TextMutedBrush}"
+                                 VerticalAlignment="Center"
+                                 Margin="0,0,6,0" />
+                      <TextBox Text="{Binding MinimumMoveIntervalMs, UpdateSourceTrigger=PropertyChanged}"
+                               Width="56"
+                               Height="30"
+                               Padding="6,3"
+                               HorizontalContentAlignment="Center"
+                               IsEnabled="{Binding RecordMouseMoves}" />
+                      <TextBlock Text="ms"
+                                 FontSize="12"
+                                 Foreground="{StaticResource TextMutedBrush}"
+                                 VerticalAlignment="Center"
+                                 Margin="5,0,0,0" />
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                      <CheckBox Content="Ghi lại di chuyển chuột"
+                                IsChecked="{Binding RecordMouseMoves}"
+                                FontWeight="Medium" />
+                      <TextBlock Text="Tắt để combo phím + click gọn hơn"
+                                 FontSize="11.5"
+                                 Foreground="{StaticResource TextMutedBrush}"
+                                 Margin="24,2,0,0" />
+                    </StackPanel>
+                  </DockPanel>
+
+                  <Border BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,12" />
+
+                  <CheckBox Content="Tự động lưu khi ghi hoặc thay đổi nút kích hoạt"
+                            IsChecked="{Binding AutoSave}"
+                            FontWeight="Medium"
+                            Margin="0,0,0,12" />
+
+                  <Border BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,12" />
+
+                  <CheckBox Content="Tự động bật chương trình (lắng nghe nút chuột) khi mở app"
+                            IsChecked="{Binding StartListeningOnLaunch}"
+                            FontWeight="Medium" />
+                </StackPanel>
+
+                <!-- Bottom-right Save Settings Footer -->
+                <StackPanel Grid.Row="2" Margin="0,16,0,0">
+                  <Border BorderBrush="{StaticResource BorderSubtleBrush}" BorderThickness="0,1,0,0" Margin="0,0,0,12" />
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Border Background="#DCFCE7"
+                            BorderBrush="#86EFAC"
+                            BorderThickness="1"
+                            CornerRadius="8"
+                            Padding="10,4"
+                            Margin="0,0,8,0"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding IsSettingsSaved, Converter={StaticResource BoolToVisibilityConverter}}">
+                      <TextBlock Text="✓ Đã lưu cài đặt"
+                                 FontSize="12"
+                                 FontWeight="SemiBold"
+                                 Foreground="#15803D" />
+                    </Border>
+
+                    <Button Content="{Binding SaveSettingsButtonText}"
+                            Command="{Binding SaveSettingsCommand}"
+                            Height="34"
+                            Padding="16,0">
+                      <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsSettingsSaved}" Value="True">
+                              <Setter Property="Background" Value="{StaticResource SuccessBrush}" />
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Button.Style>
+                    </Button>
+                  </StackPanel>
+                </StackPanel>
+              </Grid>
             </Border>
-          </StackPanel>
+
+            <!-- Bottom Full-Width Info Card: Storage & Safety -->
+            <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Style="{StaticResource CardBorderStyle}" Padding="18,14">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="20" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                  <TextBlock Text="Lưu trữ &amp; An toàn"
+                             FontSize="14"
+                             FontWeight="Bold"
+                             Foreground="{StaticResource TextPrimaryBrush}"
+                             Margin="0,0,0,4" />
+                  <TextBlock Text="MacroMose dùng Win32 API chuẩn (WH_MOUSE_LL, WH_KEYBOARD_LL, SendInput, RegisterHotKey) cho tự động hoá văn phòng/cá nhân. Không dùng để gian lận trong trò chơi có hệ thống chống bot."
+                             FontSize="12"
+                             Foreground="{StaticResource TextMutedBrush}"
+                             TextWrapping="Wrap" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" MaxWidth="360">
+                  <TextBlock Text="Thư mục dữ liệu" Style="{StaticResource FieldLabelStyle}" />
+                  <Border Background="{StaticResource SurfaceAltBrush}"
+                          BorderBrush="{StaticResource BorderSubtleBrush}"
+                          BorderThickness="1"
+                          CornerRadius="8"
+                          Padding="10,7">
+                    <TextBlock Text="{Binding Source={x:Static infra:AppPaths.DataRoot}}"
+                               FontSize="12"
+                               Foreground="{StaticResource TextSecondaryBrush}"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding Source={x:Static infra:AppPaths.DataRoot}}" />
+                  </Border>
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Grid>
         </ScrollViewer>
       </TabItem>
     </TabControl>
